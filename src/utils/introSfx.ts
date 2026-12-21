@@ -109,7 +109,11 @@ export class IntroSfxEngine {
     if (!ctx) return false;
     if (ctx.state === 'suspended') {
       try {
-        await ctx.resume();
+        // Chrome/Edge/Safari suspend AudioContext without a gesture and never resolve resume() — bound it cleanly.
+        await Promise.race([
+          ctx.resume(),
+          new Promise<void>((resolve) => window.setTimeout(resolve, 180)),
+        ]);
       } catch {
         return false;
       }
