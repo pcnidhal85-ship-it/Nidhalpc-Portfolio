@@ -6,7 +6,17 @@ import { SeriesMark } from './Poster';
 import { ProfileAvatar } from './ProfileSelector';
 import { EASE } from './fx';
 
-export default function Navbar({ order, profileId, onSwitch }: { order: SectionId[]; profileId: ProfileId; onSwitch: (id: ProfileId) => void }) {
+export default function Navbar({
+  order,
+  profileId,
+  onSwitch,
+  onOpenSearch,
+}: {
+  order: SectionId[];
+  profileId: ProfileId;
+  onSwitch: (id: ProfileId) => void;
+  onOpenSearch: () => void;
+}) {
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -48,8 +58,11 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
 
   const go = (id: string) => {
     setMobileNav(false);
-    scrollTo(`#${id}`, { offset: id === 'top' ? 0 : -64 });
+    window.history.replaceState(null, '', `#${id}`);
+    scrollTo(`#${id}`, { offset: id === 'top' || id === 'originals' ? 0 : -64 });
   };
+
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   const current = viewerProfiles.find((p) => p.id === profileId)!;
 
@@ -76,7 +89,20 @@ export default function Navbar({ order, profileId, onSwitch }: { order: SectionI
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Open quick search (Ctrl+K)"
+            className="flex h-9 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 text-xs font-medium text-mist transition hover:border-crimson-2/60 hover:text-bone"
+          >
+            <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="M13.5 13.5 17 17" strokeLinecap="round" />
+            </svg>
+            <span className="hidden md:inline">Search</span>
+            <kbd className="hidden rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-bone/80 sm:inline">{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
+          </button>
           <button
             type="button"
             onClick={() => go('contact')}

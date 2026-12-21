@@ -1,9 +1,10 @@
-import { useRef } from 'react';
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import { achievements, certifications, education, profile, projects, type ProfileId } from '../data/portfolio';
-import { useFinePointer } from '../hooks/useMedia';
+import { useRef, useState } from 'react';
+import { motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { certifications, profile, projects, type ProfileId } from '../data/portfolio';
+import { useFinePointer, useReducedMotionPref } from '../hooks/useMedia';
 import { useSmoothScroll } from '../hooks/smoothScroll';
 import { EASE, Magnetic, Particles } from './fx';
+import InteractivePortrait from './InteractivePortrait';
 import { SeriesMark } from './Poster';
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.25 } } };
@@ -15,13 +16,21 @@ const item = {
 export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => void; onResume: () => void; profileId: ProfileId }) {
   const ref = useRef<HTMLElement>(null);
   const fine = useFinePointer();
+  const reduced = useReducedMotionPref();
   const { scrollTo } = useSmoothScroll();
+  const [imgFailed, setImgFailed] = useState(false);
+  const heroPortrait = profile.portrait.heroSrc || profile.portrait.src;
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
+  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '-14%']);
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
+  const ringY = useTransform(scrollYProgress, [0, 1], ['0%', '-6%']);
+  const ringScrollRotate = useTransform(scrollYProgress, [0, 1], [0, 32]);
+  const panelSlowY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+  const panelFastY = useTransform(scrollYProgress, [0, 1], [0, -46]);
   const textY = useTransform(scrollYProgress, [0, 1], ['0%', '-30%']);
-  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const fade = useTransform(scrollYProgress, [0, 0.78], [1, 0]);
   const blackout = useTransform(scrollYProgress, [0.35, 1], [0, 1]);
 
   // pointer parallax (desktop)
@@ -29,24 +38,45 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
   const my = useMotionValue(0);
   const px = useSpring(mx, { stiffness: 60, damping: 18 });
   const py = useSpring(my, { stiffness: 60, damping: 18 });
-  const imgRotY = useTransform(px, [-1, 1], [-4, 4]);
-  const imgRotX = useTransform(py, [-1, 1], [3, -3]);
-  const imgShiftX = useTransform(px, [-1, 1], [-10, 10]);
+  const imgShiftX = useTransform(px, [-1, 1], [-8, 8]);
   const chipX = useTransform(px, [-1, 1], [18, -18]);
   const chipY = useTransform(py, [-1, 1], [12, -12]);
   const glowX = useTransform(px, [-1, 1], ['-6%', '6%']);
 
   const meta = [
-    education[0].period.split(' – ')[0].split(' ')[1] + ' – Present',
-    'B.Tech AI & ML',
+    profile.hero.periodLabel,
+    profile.hero.educationLabel,
     `${projects.length} Originals`,
-    `${certifications.length} Certifications`,
+    ...(certifications.length > 0 ? [`${certifications.length} Certifications`] : [profile.role]),
   ];
 
-  const floating = [
-    { text: education[0].score, sub: 'B.Tech AI & ML', pos: 'left-[2%] top-[30%]', depth: 1 },
-    { text: `${achievements[0].title}`, sub: achievements[0].org, pos: 'right-[0%] top-[18%]', depth: -1 },
-    { text: 'Java · React · Node.js', sub: 'Primary stack', pos: 'right-[4%] bottom-[24%]', depth: 0.6 },
+  const hudPanels = [
+    {
+      kicker: 'CORE · STACK',
+      title: 'Python / Django',
+      sub: 'Web Development',
+      pos: 'left-[4%] top-[34%] lg:left-[-2%]',
+      depth: 1,
+      scrollOffset: panelSlowY,
+      progress: 0.82,
+    },
+    {
+      kicker: 'WEB · REACT',
+      title: 'Available',
+      sub: 'For Opportunities',
+      pos: 'right-[4%] top-[16%] lg:right-[0%]',
+      depth: -1,
+      scrollOffset: panelFastY,
+      statusDot: true,
+    },
+    {
+      kicker: `BUILDS · ${projects.length}`,
+      title: `${projects[0].title} · ${projects[2].title}`,
+      sub: projects[1].title,
+      pos: 'right-[4%] bottom-[22%] lg:right-[2%]',
+      depth: 0.7,
+      scrollOffset: panelSlowY,
+    },
   ];
 
   return (
@@ -61,7 +91,7 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
       }}
     >
       {/* atmosphere */}
-      <motion.div aria-hidden className="absolute inset-0" style={{ x: glowX }}>
+      <motion.div aria-hidden className="absolute inset-0" style={reduced ? undefined : { x: glowX, y: bgY }}>
         <div className="absolute right-[-10%] top-[-10%] h-[90vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,rgba(229,19,43,0.38),rgba(229,19,43,0.08)_55%,transparent)] blur-2xl lg:right-[-4%] lg:w-[60vw]" />
         <div className="absolute bottom-[-20%] left-[-10%] h-[70vh] w-[60vw] rounded-full bg-[radial-gradient(closest-side,rgba(90,20,120,0.25),transparent)] blur-2xl" />
       </motion.div>
@@ -75,44 +105,78 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
       {/* portrait */}
       <motion.div
         className="absolute inset-x-0 top-12 z-[2] flex h-[64svh] items-end justify-center sm:h-[70svh] lg:bottom-0 lg:left-auto lg:right-[3vw] lg:top-20 lg:h-auto lg:w-[54vw] xl:right-[6vw] xl:w-[48vw]"
-        style={{ y: imgY, scale: imgScale, opacity: fade }}
+        style={reduced ? undefined : { y: imgY, scale: imgScale, opacity: fade }}
       >
         <motion.div
           className="relative h-full w-full lg:h-[86vh]"
-          style={{ rotateY: imgRotY, rotateX: imgRotX, x: imgShiftX, transformPerspective: 1200 }}
-          initial={{ clipPath: 'inset(100% -30% -10% -30%)', opacity: 0 }}
-          animate={{ clipPath: 'inset(-30% -30% -10% -30%)', opacity: 1 }}
-          transition={{ duration: 1.6, ease: EASE, delay: 0.1 }}
+          style={reduced ? undefined : { x: imgShiftX }}
+          initial={reduced ? false : { opacity: 0, x: 40 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.9, ease: EASE }}
         >
-          {/* rim light ring */}
-          <div aria-hidden className="absolute bottom-[8%] left-1/2 h-[78%] w-[78%] -translate-x-1/2 rounded-full border border-crimson-2/20 shadow-[0_0_120px_rgba(229,19,43,0.35),inset_0_0_80px_rgba(229,19,43,0.18)]" />
-          <img
-            src={profile.portrait.src}
-            srcSet={profile.portrait.srcSet}
-            sizes="(max-width: 1024px) 100vw, 54vw"
-            alt={profile.portrait.alt}
+          {/* Minimal holographic HUD corner brackets around portrait stage (clear of face) */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-[6%] inset-y-[6%] hidden md:block">
+            <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-crimson-2/45" />
+            <span className="absolute right-0 top-0 h-4 w-4 border-r border-t border-crimson-2/45" />
+            <span className="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-white/20" />
+            <span className="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-white/20" />
 
-            className="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 object-contain object-bottom drop-shadow-[0_30px_60px_rgba(0,0,0,0.6)] [mask-image:linear-gradient(to_bottom,black_62%,transparent_97%)]"
+            <span className="absolute left-6 top-0 -translate-y-1/2 font-mono text-[9px] tracking-[0.26em] text-mist/70">
+              SYSTEM // {profile.displayName.toUpperCase()}
+            </span>
+            <span className="absolute right-6 top-0 -translate-y-1/2 font-mono text-[9px] tracking-[0.26em] text-crimson-2/80">
+              ROLE // PYTHON DEV
+            </span>
+            <span className="absolute bottom-0 left-6 translate-y-1/2 font-mono text-[9px] tracking-[0.24em] text-smoke">
+              LOC // {profile.location.toUpperCase()}
+            </span>
+          </div>
+
+          {/* rim light ring */}
+          <motion.div
+            aria-hidden
+            style={reduced ? undefined : { y: ringY }}
+            className="absolute bottom-[8%] left-1/2 h-[78%] w-[78%] -translate-x-1/2 rounded-full border border-crimson-2/20 shadow-[0_0_120px_rgba(229,19,43,0.35),inset_0_0_80px_rgba(229,19,43,0.18)]"
           />
+          {heroPortrait && !imgFailed ? (
+            <InteractivePortrait
+              src={heroPortrait}
+              srcSet={profile.portrait.srcSet}
+              sizes="(max-width: 1024px) 100vw, 54vw"
+              alt={profile.portrait.alt}
+              className="h-full"
+              fadeBottom
+              radius={195}
+              tiltMax={5.5}
+              floatDelay={1.55}
+              scanOnMount
+              scrollRingRotate={reduced ? undefined : ringScrollRotate}
+              onError={() => setImgFailed(true)}
+            />
+          ) : (
+            <div aria-hidden className="absolute inset-0 flex items-center justify-center">
+              <span className="select-none font-display text-[clamp(10rem,24vw,20rem)] leading-none text-white/[0.06]">{profile.brandInitial}</span>
+            </div>
+          )}
           {/* crimson rim light on the image edge */}
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_80%_30%,rgba(255,61,90,0.16),transparent_70%)] mix-blend-screen" />
 
-          {/* floating UI chips */}
-          {floating.map((f, i) => (
-            <FloatChip key={f.text} {...f} index={i} mx={chipX} my={chipY} />
+          {/* floating holographic HUD panels (hidden on mobile to stay uncluttered) */}
+          {hudPanels.map((p, i) => (
+            <HudPanel key={p.kicker} {...p} index={i} mx={chipX} my={chipY} reduced={reduced} />
           ))}
         </motion.div>
       </motion.div>
 
       {/* readability gradients */}
-      <div aria-hidden className="absolute inset-x-0 top-[40svh] z-[3] h-[36svh] bg-gradient-to-b from-transparent via-ink/70 to-ink lg:hidden" />
-      <div aria-hidden className="absolute inset-0 z-[3] hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgba(7,7,10,0.7)_32%,transparent_58%)] lg:block" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 z-[3] h-48 bg-gradient-to-t from-ink to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[40svh] z-[3] h-[36svh] bg-gradient-to-b from-transparent via-ink/70 to-ink lg:hidden" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-[3] hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgba(7,7,10,0.7)_32%,transparent_58%)] lg:block" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-48 bg-gradient-to-t from-ink to-transparent" />
 
       {/* copy */}
       <motion.div
         className="gutter relative z-[4] flex min-h-[100svh] flex-col justify-end pb-16 pt-[54svh] sm:pb-20 lg:max-w-[52vw] lg:justify-center lg:pb-0 lg:pt-24"
-        style={{ y: textY, opacity: fade }}
+        style={reduced ? undefined : { y: textY, opacity: fade }}
         variants={container}
         initial="hidden"
         animate="show"
@@ -128,7 +192,7 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
         </motion.p>
 
         <motion.div variants={item} className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] font-medium text-mist">
-          <span className="rounded border border-white/25 px-1.5 py-px text-[10px] font-bold tracking-wider text-bone">AI·ML</span>
+          <span className="rounded border border-white/25 px-1.5 py-px text-[10px] font-bold tracking-wider text-bone">{profile.hero.badge}</span>
           {meta.map((m, i) => (
             <span key={m} className="flex items-center gap-3">
               {i > 0 && <span className="h-1 w-1 rounded-full bg-smoke" />}
@@ -187,22 +251,68 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
   );
 }
 
-type MV = ReturnType<typeof useTransform<number, number>>;
+type MV = MotionValue<number>;
 
-function FloatChip({ text, sub, pos, depth, index, mx, my }: { text: string; sub: string; pos: string; depth: number; index: number; mx: MV; my: MV }) {
+function HudPanel({
+  kicker,
+  title,
+  sub,
+  pos,
+  depth,
+  scrollOffset,
+  progress,
+  statusDot,
+  index,
+  mx,
+  my,
+  reduced,
+}: {
+  kicker: string;
+  title: string;
+  sub: string;
+  pos: string;
+  depth: number;
+  scrollOffset: MV;
+  progress?: number;
+  statusDot?: boolean;
+  index: number;
+  mx: MV;
+  my: MV;
+  reduced: boolean;
+}) {
   const x = useTransform(mx, (n: number) => n * depth);
-  const y = useTransform(my, (n: number) => n * depth);
+  const y = useTransform([my, scrollOffset], ([n, sy]: number[]) => n * depth + sy);
   return (
     <motion.div
-      className={`glass absolute hidden rounded-xl px-4 py-2.5 md:block ${pos}`}
-      style={{ x, y }}
-      initial={{ opacity: 0, filter: 'blur(6px)' }}
+      aria-hidden
+      className={`glass pointer-events-none absolute hidden rounded-xl border border-white/10 px-4 py-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] md:block ${pos}`}
+      style={reduced ? undefined : { x, y }}
+      initial={reduced ? false : { opacity: 0, filter: 'blur(6px)' }}
       animate={{ opacity: 1, filter: 'blur(0px)' }}
-      transition={{ duration: 0.9, delay: 1.2 + index * 0.18, ease: EASE }}
+      transition={{ duration: 0.85, delay: 1.05 + index * 0.16, ease: EASE }}
     >
-      <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 5 + index, repeat: Infinity, ease: 'easeInOut' }}>
-        <p className="text-sm font-semibold text-bone">{text}</p>
-        <p className="text-[10px] uppercase tracking-[0.2em] text-mist">{sub}</p>
+      <span className="absolute left-0 top-0 h-2 w-2 rounded-tl border-l border-t border-crimson-2/70" />
+      <span className="absolute bottom-0 right-0 h-2 w-2 rounded-br border-b border-r border-crimson-2/70" />
+      <motion.div
+        animate={reduced ? undefined : { y: [0, -5, 0] }}
+        transition={reduced ? undefined : { duration: 5 + index, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <p className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.24em] text-crimson-2">
+          {statusDot && <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-crimson-2" />}
+          {kicker}
+        </p>
+        <p className="mt-0.5 text-sm font-semibold text-bone">{title}</p>
+        <p className="text-[10px] uppercase tracking-[0.18em] text-mist">{sub}</p>
+        {progress !== undefined && (
+          <div className="mt-1.5 h-[2px] w-24 overflow-hidden rounded bg-white/10">
+            <motion.div
+              className="h-full origin-left bg-crimson-2"
+              initial={reduced ? { scaleX: progress } : { scaleX: 0 }}
+              animate={{ scaleX: progress }}
+              transition={{ duration: 1.2, delay: 1.35, ease: EASE }}
+            />
+          </div>
+        )}
       </motion.div>
     </motion.div>
   );

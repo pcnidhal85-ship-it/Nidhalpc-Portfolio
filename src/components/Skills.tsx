@@ -1,18 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { skillCategories, skillEvidence, type Skill } from '../data/portfolio';
 import { EASE, SectionHeading } from './fx';
 
 const HUES = ['#ff3d5a', '#4cc9ff', '#46e3a8', '#ffb547', '#b98bff', '#ff8a5c', '#7ee0ff'];
 
-export default function Skills() {
+export type SelectedSkillTarget = { categoryId: string; name: string; key: number } | null;
+
+export default function Skills({ selectedSkill }: { selectedSkill?: SelectedSkillTarget }) {
   const [cat, setCat] = useState(0);
   const category = skillCategories[cat];
   const hue = HUES[cat % HUES.length];
 
+  useEffect(() => {
+    if (!selectedSkill) return;
+    const idx = skillCategories.findIndex((c) => c.id === selectedSkill.categoryId);
+    if (idx !== -1) setCat(idx);
+  }, [selectedSkill]);
+
   return (
     <>
-      <SectionHeading kicker="Genres" title="My Skill Universe" aside={<p className="max-w-xs text-sm text-mist">Hover or tap a skill to see where it shows up across projects and certifications.</p>} />
+      <SectionHeading kicker="Genres" title="My Skill Universe" aside={<p className="max-w-xs text-sm text-mist">Hover or tap a skill to see where it appears across projects and learning.</p>} />
 
       <div className="gutter grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14">
         {/* genre list */}
@@ -48,7 +56,13 @@ export default function Skills() {
               </motion.p>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
                 {category.skills.map((s) => (
-                  <SkillCard key={s.name} skill={s} hue={hue} />
+                  <SkillCard
+                    key={s.name}
+                    skill={s}
+                    hue={hue}
+                    highlighted={selectedSkill?.categoryId === category.id && selectedSkill.name === s.name}
+                    highlightKey={selectedSkill?.key ?? 0}
+                  />
                 ))}
               </div>
             </motion.div>
@@ -59,9 +73,23 @@ export default function Skills() {
   );
 }
 
-function SkillCard({ skill, hue }: { skill: Skill; hue: string }) {
-  const [open, setOpen] = useState(false);
+function SkillCard({
+  skill,
+  hue,
+  highlighted = false,
+  highlightKey = 0,
+}: {
+  skill: Skill;
+  hue: string;
+  highlighted?: boolean;
+  highlightKey?: number;
+}) {
+  const [open, setOpen] = useState(highlighted);
   const evidence = skillEvidence[skill.name];
+
+  useEffect(() => {
+    if (highlightKey > 0) setOpen(highlighted);
+  }, [highlighted, highlightKey]);
 
   return (
     <motion.button

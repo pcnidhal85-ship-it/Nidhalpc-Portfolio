@@ -1,64 +1,96 @@
 /**
- * Central portfolio data — generated from Sushmita's resume (Sushmita_dasari.pdf).
- * Every fact on the site comes from this file. Update it here and the whole site follows.
- * Nothing here should be added unless it appears on the resume.
+ * Central portfolio data for PC Nidhal Mohammed.
+ * Every fact on the site comes from this file.
  */
 
 export type Palette = { from: string; via: string; to: string; accent: string };
 
 export const profile = {
-  fullName: 'Dasari Venkata Ratna Sri Sushmita',
-  displayName: 'Sushmita Dasari',
-  firstName: 'SUSHMITA',
+  fullName: 'PC Nidhal Mohammed',
+  displayName: 'PC Nidhal',
+  firstName: 'PC NIDHAL',
   seriesTag: 'THE SERIES',
+  /** Monogram initial & wordmark used on poster badges and the top-left series mark. */
+  brandInitial: 'PC',
+  brandWord: 'NIDHAL',
+  /** Session storage key used to remember the selected viewer profile. */
+  storageKey: 'nidhal-series-profile',
   /** Fictional studio card shown at the very start of the opening sequence. */
-  originalLabel: 'A DASARI ORIGINAL',
-  role: 'Full-Stack Developer',
-  tagline: ['Full-Stack Developer', 'AI / ML', 'Java'],
+  originalLabel: 'A PC NIDHAL ORIGINAL',
+  role: 'Python Full Stack Developer',
+  tagline: ['Python Full Stack Developer', 'Django · Web Apps', 'Learning React'],
   intro:
-    'A B.Tech Artificial Intelligence & Machine Learning student (CGPA 9.10) and full-stack developer building AI-powered platforms, payment systems and multi-tenant SaaS with Java, Python, React, Node.js and Docker.',
-  location: 'Surampalem, Andhra Pradesh',
-  email: 'sushmitadasari17@gmail.com',
+    'A passionate fresher developer interested in building practical web applications and solving real-world problems through technology.',
+  aboutParagraph:
+    'Currently completing a BBA at MES College Kuthuparamba (2026) while finishing Python Full Stack training at Technodot Academy. Passionate about web development, actively learning React, and focused on building practical, real-world applications with clean code.',
+  motto: 'Building practical digital solutions with clean code and continuous learning.',
+  location: 'Kerala, India',
+  country: 'India',
+  completionYear: '2026',
+  email: '',
   links: {
-    linkedin: 'https://www.linkedin.com/in/sushmita-dasari-227a40284/',
-    github: 'https://github.com/Sushmitadasari',
+    linkedin: '',
+    github: '',
   },
-  resumePdf: '/assets/Sushmita_Dasari_Resume.pdf',
+  githubHandle: '',
+  socialLinks: [] as { label: string; href: string }[],
+  resumePdf: '',
+  resumeFileName: 'PC_Nidhal_Mohammed_Resume.pdf',
+  resumeTitle: 'PC Nidhal Mohammed resume',
   portrait: {
-    src: '/assets/portrait-720.webp',
-    srcSet: '/assets/portrait-420.webp 420w, /assets/portrait-720.webp 720w, /assets/portrait-1100.webp 1100w',
-    alt: 'Portrait of Sushmita Dasari',
+    src: '/assets/avatar/avatar-main.webp',
+    heroSrc: '/assets/avatar/avatar-hero.webp',
+    aboutSrc: '/assets/avatar/avatar-about.webp',
+    srcSet: '/assets/avatar/avatar-420.webp 420w, /assets/avatar/avatar-main.webp 720w, /assets/avatar/avatar-hero.webp 896w',
+    avatarSrc: '/assets/avatar/avatar-profile.webp',
+    transparentPng: '/assets/avatar/avatar-transparent.png',
+    transparentWebp: '/assets/avatar/avatar-transparent.webp',
+    alt: 'AI developer portrait of PC Nidhal Mohammed',
   },
-  interests: ['System Design', 'Cloud Computing (AWS)', 'Machine Learning'],
+  interests: ['Web Development', 'React (Currently Learning)', 'Clean Code', 'Real-World Applications'],
+  /** Configurable copy & highlights used across Hero, About, Originals, Top Picks, Moments & Resume. */
+  hero: {
+    badge: 'DEV',
+    periodLabel: 'BBA · 2026',
+    educationLabel: 'MES College Kuthuparamba',
+    stackHighlight: 'Python · Django · JS',
+    stackSublabel: 'Learning React',
+  },
+  about: {
+    currentRole: 'BBA (Completing 2026)',
+    primarySkillLabel: 'Core Stack',
+    primarySkillValue: 'Python & Django',
+    primarySkillDetail: 'HTML, CSS, JavaScript · Learning React',
+  },
+  originalsIntro:
+    'Three practical web applications — a clinic management system, a POS & retail integration project, and an expense tracker. Open any title to inspect its scope and stack.',
+  topPicksKicker: 'Highlights · Core Stack & Builds',
+  topPicksTitle: "PC Nidhal's Top Picks",
+  momentsKicker: 'Education & Training',
+  momentsTitle: 'Verified Milestones',
+  resumeExperienceHeading: 'Training & Project Experience',
 };
 
 export const education = [
   {
-    school: 'Aditya Engineering College',
-    place: 'Surampalem',
-    degree: 'Bachelor of Technology — Artificial Intelligence and Machine Learning',
-    period: 'October 2023 – Present',
-    score: 'CGPA 9.10',
-  },
-  {
-    school: 'Sri Chaitanya Junior College',
-    place: 'Kakinada',
-    degree: 'BIEAP — MPC',
-    period: 'June 2021 – May 2023',
-    score: 'Score 925/1000',
+    school: 'MES College Kuthuparamba',
+    place: 'Kerala, India',
+    degree: 'Bachelor of Business Administration (BBA)',
+    period: 'Completing 2026',
+    score: 'Class of 2026',
   },
 ];
 
 export const experience = [
   {
-    company: 'Technical Hub Pvt Ltd',
-    role: 'Trainee',
-    place: 'Surampalem, AP',
-    period: 'May 2025 – June 2026',
+    company: 'Technodot Academy',
+    role: 'Python Full Stack Training',
+    place: 'Kerala, India',
+    period: 'Training Program',
     points: [
-      'Completed one year of intensive Full-Stack Development (FSD) training covering frontend, backend, database integration, and deployment workflows.',
-      'Developed responsive and functional web applications by implementing user interfaces, server-side logic, and database connectivity.',
-      'Deployed and managed web applications while applying version control, debugging, and end-to-end development practices.',
+      'Trained in Python Full Stack development covering Python, Django, HTML, CSS, JavaScript, and relational databases (SQLite & PostgreSQL).',
+      'Built and designed practical web applications including ClinicHub, Wasla Retailer, and CashTrack using Django, REST APIs, and SQL databases.',
+      'Practicing Git and GitHub workflows while expanding frontend skills by currently learning React.',
     ],
   },
 ];
@@ -75,95 +107,75 @@ export type Project = {
   build: string[];
   features: string[];
   metrics: Metric[];
-  /** Omit when the repository isn't public — the GitHub button is hidden instead of linking to a 404. */
+  /** Omit when the repository isn't public or not yet linked — the GitHub button is hidden instead of linking to a 404. */
   github?: string;
+  /** Omit when a live deployment URL is not yet available. */
+  liveUrl?: string;
   palette: Palette;
   motif: 'shield' | 'flow' | 'tenants';
 };
 
 export const projects: Project[] = [
   {
-    id: 'policyguard-ai',
-    title: 'PolicyGuard AI',
+    id: 'clinichub',
+    title: 'ClinicHub',
     year: '2026',
-    genre: 'AI • NLP • LLM',
-    logline: 'An AI-powered policy analysis platform across web, browser extension, mobile and desktop applications.',
-    stack: ['Python', 'NLP', 'LLM', 'REST API'],
+    genre: 'Clinic Management System',
+    logline: 'A clinic management application designed to organize clinic operations and manage patient-related workflows.',
+    stack: ['Python', 'Django', 'HTML', 'CSS', 'JavaScript', 'SQLite'],
     build: [
-      'Built an AI-powered policy analysis platform across web, browser extension, mobile, and desktop applications, processing 500+ policy documents with 92% accuracy and reducing manual review time by 60% across 8 policy categories.',
-      'Engineered LLM-based Q&A, key-information extraction, and REST API integration for 10+ document types, enabling real-time policy insights and reducing decision turnaround time by 45%.',
+      'Designed as a clinic management web application to organize clinic operations and structure patient-related workflows.',
+      'Built on Python and Django with an HTML, CSS, and JavaScript frontend and SQLite database storage.',
     ],
     features: [
-      'LLM-based Q&A over policy documents',
-      'Key-information extraction',
-      'REST API integration for 10+ document types',
-      'Web, browser extension, mobile & desktop apps',
-      'Real-time policy insights',
+      'Clinic operations organization',
+      'Patient-related workflow management',
+      'Django backend with HTML, CSS & JavaScript UI',
+      'SQLite database persistence',
     ],
-    metrics: [
-      { value: '500+', label: 'policy documents processed' },
-      { value: '92%', label: 'accuracy' },
-      { value: '60%', label: 'less manual review time' },
-      { value: '45%', label: 'faster decision turnaround' },
-      { value: '8', label: 'policy categories' },
-    ],
-    // The resume links to https://github.com/Sushmitadasari/PolicyGuard-AI, which is not public yet (404).
-    // Add `github: 'https://github.com/Sushmitadasari/PolicyGuard-AI',` back once the repo is public.
+    metrics: [],
     palette: { from: '#2a0610', via: '#7a0f24', to: '#0b0710', accent: '#ff3d5a' },
     motif: 'shield',
   },
   {
-    id: 'payment-gateway',
-    title: 'Payment Gateway System',
+    id: 'wasla-retailer',
+    title: 'Wasla Retailer',
     year: '2026',
-    genre: 'Full-Stack • Fintech • Microservices',
-    logline: 'A full-stack UPI & card payment gateway built around a strict payment state machine.',
-    stack: ['Node.js', 'Express', 'PostgreSQL', 'React', 'Docker'],
+    genre: 'POS & Retail Web Integration',
+    logline: 'A retail web application project designed to connect an existing POS system with an online product catalog and customer shopping workflow.',
+    stack: ['Python', 'Django', 'PostgreSQL', 'REST APIs', 'SQL Server'],
     build: [
-      'Built full-stack UPI & card payment gateway processing 1,000+ transactions at 99.8% uptime with a strict payment state machine (processing → success/failed).',
-      'Dockerized microservice architecture cut deployment setup by 70%; backend optimizations reduced API response time by 40% and tripled throughput under load.',
+      'Designed to bridge an existing POS system (SQL Server) with an online product catalog and customer shopping workflow via Python, Django, PostgreSQL, and REST APIs.',
+      'Planned vs. completed status: individual module completion is not claimed until verified in the repository; React storefront integration is planned / conditional.',
     ],
     features: [
-      'UPI & card payments',
-      'Strict payment state machine (processing → success / failed)',
-      'Dockerized microservice architecture',
-      'Backend optimizations for load',
+      'Target scope: POS-to-web integration with SQL Server & REST APIs',
+      'Target scope: online product catalog & customer shopping workflow',
+      'Backend stack: Python, Django & PostgreSQL',
+      'Planned / conditional: React frontend integration',
     ],
-    metrics: [
-      { value: '1,000+', label: 'transactions processed' },
-      { value: '99.8%', label: 'uptime' },
-      { value: '70%', label: 'less deployment setup' },
-      { value: '40%', label: 'faster API response' },
-      { value: '3×', label: 'throughput under load' },
-    ],
-    github: 'https://github.com/Sushmitadasari/Payment-gateway-system-Project',
+    metrics: [],
     palette: { from: '#1a0d02', via: '#8a4a07', to: '#0a0806', accent: '#ffb547' },
     motif: 'flow',
   },
   {
-    id: 'multi-tenant-saas',
-    title: 'Multi-Tenant SaaS Platform',
+    id: 'cashtrack',
+    title: 'CashTrack',
     year: '2026',
-    genre: 'SaaS • Security • DevOps',
-    logline: 'Shared-database multi-tenancy with strict tenant isolation and 4-level JWT/RBAC.',
-    stack: ['Node.js', 'React', 'PostgreSQL', 'Docker Compose'],
+    genre: 'Expense Tracking Application',
+    logline: 'An expense tracking application for recording and monitoring personal expenses.',
+    stack: ['Python', 'Django', 'PostgreSQL', 'HTML', 'CSS', 'JavaScript'],
     build: [
-      'Architected shared-database multi-tenancy for 50+ concurrent tenants with strict tenant_id isolation and 4-level JWT/RBAC, achieving zero unauthorized-access incidents across 200+ users.',
-      'Implemented Docker Compose one-command deployment, reducing environment setup time from 45 minutes to under 2 minutes.',
+      'Built as a personal expense tracking web application for recording and monitoring everyday expenses.',
+      'Implemented with Python and Django, PostgreSQL for relational data storage, and HTML, CSS, and JavaScript for the interface.',
     ],
     features: [
-      'Shared-database multi-tenancy',
-      'Strict tenant_id isolation',
-      '4-level JWT / RBAC',
-      'One-command Docker Compose deployment',
+      'Personal expense recording',
+      'Expense monitoring workflow',
+      'Django backend with PostgreSQL database',
+      'HTML, CSS & JavaScript frontend',
     ],
-    metrics: [
-      { value: '50+', label: 'concurrent tenants' },
-      { value: '200+', label: 'users' },
-      { value: '0', label: 'unauthorized-access incidents' },
-      { value: '45m → <2m', label: 'environment setup time' },
-    ],
-    github: 'https://github.com/Sushmitadasari/Multi-Tenant-SaaS-Platform',
+    metrics: [],
     palette: { from: '#04121f', via: '#0f4c6e', to: '#05080d', accent: '#4cc9ff' },
     motif: 'tenants',
   },
@@ -180,175 +192,93 @@ export type Achievement = {
 
 export const achievements: Achievement[] = [
   {
-    id: 'algouniversity',
-    title: 'Tech Fellow',
-    org: 'AlgoUniversity',
-    detail: 'Selected through competitive national selection — advanced DSA, algorithm optimization, and competitive coding.',
-    laurel: 'National Selection',
+    id: 'bba-degree',
+    title: 'BBA Candidate',
+    org: 'MES College Kuthuparamba',
+    detail: 'Completing Bachelor of Business Administration in 2026 while building practical software skills.',
+    laurel: 'Education · 2026',
   },
   {
-    id: 'flipkart-grid',
-    title: 'Semi-Finalist',
-    org: 'Flipkart GRiD 7.0',
-    detail: 'Competed among top national engineering talent.',
-    laurel: 'Semi-Finalist',
-    link: 'https://drive.google.com/file/d/16pXA2hssyJqlYMr27wfi6U4bjKDLvh9f/view?usp=drive_link',
+    id: 'technodot-training',
+    title: 'Python Full Stack',
+    org: 'Technodot Academy',
+    detail: 'Training in Python, Django, HTML, CSS, JavaScript, REST APIs, SQLite, PostgreSQL, Git, and GitHub.',
+    laurel: 'Full-Stack Training',
   },
   {
-    id: 'branch-topper',
-    title: 'AIML Branch Topper',
-    org: 'B.Tech AI & ML',
-    detail: '9.24 SGPA for the semester.',
-    laurel: 'Branch Topper',
-  },
-  {
-    id: 'competitive-coding',
-    title: '850+ Problems Solved',
-    org: 'LeetCode • GFG • CodeChef',
-    detail: 'LeetCode: 350+ DSA problems (peak rating 1442). GFG: 300+ problems (rating 1436). CodeChef: 200+ problems.',
-    laurel: 'Competitive Coding',
-  },
-  {
-    id: 'hackerrank',
-    title: '5-Star Badges',
-    org: 'HackerRank',
-    detail: '5-star badges in C, Python, Java, and SQL.',
-    laurel: 'Four Languages',
+    id: 'real-world-builds',
+    title: '3 Web Projects',
+    org: 'ClinicHub · Wasla Retailer · CashTrack',
+    detail: 'Hands-on web applications spanning clinic operations, POS retail integration, and personal expense tracking.',
+    laurel: 'Project Portfolio',
   },
 ];
 
 export type Certification = { issuer: string; name: string; link: string };
 
-export const certifications: Certification[] = [
-  { issuer: 'NPTEL', name: 'Database Management System', link: 'https://drive.google.com/file/d/1MqkJHchXeaGD4S8mzPmEGxEYddAsxAjN/view?usp=drive_link' },
-  { issuer: 'NPTEL', name: 'Fundamentals of Artificial Intelligence', link: 'https://drive.google.com/file/d/1GqyUQ-lrE-bHaN457t6fIdssgGG4HMXf/view?usp=drive_link' },
-  { issuer: 'NPTEL', name: 'Deep Learning', link: 'https://drive.google.com/file/d/1PWSRP5SQDPzkoTCF3A24eIJoSpTwgsff/view?usp=sharing' },
-  { issuer: 'AWS', name: 'AWS Certified AI Practitioner', link: 'https://drive.google.com/file/d/1h8e5p0a9T6f5gBaOP2ROfwWHZfkkspGn/view?usp=drive_link' },
-  { issuer: 'AWS', name: 'AWS Academy Graduate – Cloud Foundations', link: 'https://www.credly.com/badges/2d4810f9-3dbe-444d-99b9-61312ea5e7df/public_url' },
-  { issuer: 'MongoDB', name: 'MongoDB Certified Associate Developer', link: 'https://www.credly.com/badges/fd3362bd-743a-4c4d-a68e-b1fdc5d46811/public_url' },
-  { issuer: 'GitHub', name: 'GitHub Foundations', link: 'https://drive.google.com/file/d/1o0fkCAMRWTg1oMwxlqu6t6wnOpBv66Vq/view?usp=sharing' },
-  { issuer: 'Pearson', name: 'IT Specialist – HTML and CSS', link: 'https://www.credly.com/badges/e4a55298-e396-41d8-a032-283aafe9fab7/public_url' },
-  { issuer: 'Oracle', name: 'Java Certified Foundations Associate', link: 'https://drive.google.com/file/d/1g-yyceHtLg_k2RWiOIJqH0MMcGlaH90P/view?usp=sharing' },
-  { issuer: 'Oracle', name: 'Oracle Certified Foundations Associate – Database', link: 'https://drive.google.com/file/d/10-DzabbcH2vHrI6bAohoT8czKRZMa2kV/view?usp=drive_link' },
-  { issuer: 'Cisco', name: 'HTML Essentials', link: 'https://www.credly.com/badges/eb27ca95-3b2a-4948-bef9-0385d1d49055/public_url' },
-  { issuer: 'Cisco', name: 'CSS Essentials', link: 'https://www.credly.com/badges/3b37497f-6a61-4889-af3c-ed337a460a0b/public_url' },
-  { issuer: 'Cisco', name: 'JavaScript Essentials 1', link: 'https://www.credly.com/badges/9cdd4d55-6ecc-463f-b254-811ccdd0539c/public_url' },
-  { issuer: 'Cisco', name: 'JavaScript Essentials 2', link: 'https://www.credly.com/badges/0e1b036e-4318-4c8e-b750-2aca77314442/public_url' },
-  { issuer: 'Cisco', name: 'Python Essentials 1', link: 'https://www.credly.com/badges/0e21e3eb-d8ef-4770-95d7-dcbd6f8696b1/public_url' },
-  { issuer: 'Udemy', name: 'Microsoft Azure Hands-On Training (AZ-900, AZ-104, AZ-305)', link: 'https://drive.google.com/file/d/1KrXClhY0nJ3Acxs7DioNf4Q1rpaMvgPT/view?usp=sharing' },
-];
+export const certifications: Certification[] = [];
 
 export type Skill = { name: string; mono: string; note?: string };
 export type SkillCategory = { id: string; title: string; subtitle: string; skills: Skill[] };
 
 export const skillCategories: SkillCategory[] = [
   {
-    id: 'languages',
-    title: 'Languages',
-    subtitle: 'Java is the primary language',
+    id: 'backend',
+    title: 'Backend & APIs',
+    subtitle: 'Server-side web applications',
     skills: [
-      { name: 'Java', mono: 'Jv', note: 'Primary' },
       { name: 'Python', mono: 'Py' },
-      { name: 'C', mono: 'C' },
-      { name: 'C++', mono: 'C+' },
+      { name: 'Django', mono: 'Dj' },
+      { name: 'REST APIs', mono: 'Ap' },
     ],
   },
   {
     id: 'frontend',
     title: 'Frontend',
-    subtitle: 'Interfaces & the web platform',
+    subtitle: 'Web UI & ongoing learning',
     skills: [
-      { name: 'React', mono: 'Re' },
       { name: 'HTML', mono: 'Ht' },
       { name: 'CSS', mono: 'Cs' },
       { name: 'JavaScript', mono: 'Js' },
-    ],
-  },
-  {
-    id: 'backend',
-    title: 'Backend',
-    subtitle: 'Server-side logic',
-    skills: [
-      { name: 'Node.js', mono: 'No' },
-      { name: 'Express.js', mono: 'Ex' },
-    ],
-  },
-  {
-    id: 'infra',
-    title: 'Infra & Tools',
-    subtitle: 'Shipping & architecture',
-    skills: [
-      { name: 'Docker', mono: 'Dk' },
-      { name: 'Docker Compose', mono: 'Dc' },
-      { name: 'REST APIs', mono: 'Ap' },
-      { name: 'Microservices', mono: 'Ms' },
-      { name: 'JWT Auth', mono: 'Jw' },
-      { name: 'Git / GitHub', mono: 'Gt' },
-      { name: 'Postman', mono: 'Pm' },
+      { name: 'React', mono: 'Re', note: 'Learning' },
     ],
   },
   {
     id: 'databases',
     title: 'Databases',
-    subtitle: 'Indexing • Normalization',
+    subtitle: 'Relational data storage',
     skills: [
       { name: 'PostgreSQL', mono: 'Pg' },
-      { name: 'MongoDB', mono: 'Mg' },
-      { name: 'MySQL', mono: 'My' },
+      { name: 'SQLite', mono: 'Sq' },
     ],
   },
   {
-    id: 'fundamentals',
-    title: 'CS Fundamentals',
-    subtitle: 'The foundations',
+    id: 'tooling',
+    title: 'Version Control',
+    subtitle: 'Source tracking & collaboration',
     skills: [
-      { name: 'DSA', mono: 'Ds' },
-      { name: 'OS', mono: 'Os' },
-      { name: 'CN', mono: 'Cn' },
-      { name: 'DBMS', mono: 'Db' },
-      { name: 'OOPs', mono: 'Oo' },
-      { name: 'Collections', mono: 'Co' },
-      { name: 'Multithreading', mono: 'Mt' },
-    ],
-  },
-  {
-    id: 'interests',
-    title: 'Interests',
-    subtitle: 'Coming soon to the series',
-    skills: [
-      { name: 'System Design', mono: 'Sd' },
-      { name: 'Cloud Computing (AWS)', mono: 'Aw' },
-      { name: 'Machine Learning', mono: 'Ml' },
+      { name: 'Git', mono: 'Gt' },
+      { name: 'GitHub', mono: 'Gh' },
     ],
   },
 ];
 
 /**
  * Factual cross-references shown when a skill card is hovered/tapped:
- * where the skill appears in the projects, certifications or achievements on the resume.
+ * where the skill appears across projects or current learning.
  */
 export const skillEvidence: Record<string, string[]> = {
-  Java: ['Oracle Java Certified Foundations Associate', 'HackerRank 5-star'],
-  Python: ['PolicyGuard AI', 'Cisco Python Essentials 1', 'HackerRank 5-star'],
-  C: ['HackerRank 5-star'],
-  React: ['Payment Gateway System', 'Multi-Tenant SaaS Platform'],
-  HTML: ['Pearson IT Specialist – HTML and CSS', 'Cisco HTML Essentials'],
-  CSS: ['Pearson IT Specialist – HTML and CSS', 'Cisco CSS Essentials'],
-  JavaScript: ['Cisco JavaScript Essentials 1 & 2'],
-  'Node.js': ['Payment Gateway System', 'Multi-Tenant SaaS Platform'],
-  'Express.js': ['Payment Gateway System'],
-  Docker: ['Payment Gateway System'],
-  'Docker Compose': ['Multi-Tenant SaaS Platform'],
-  'REST APIs': ['PolicyGuard AI'],
-  Microservices: ['Payment Gateway System'],
-  'JWT Auth': ['Multi-Tenant SaaS Platform'],
-  'Git / GitHub': ['GitHub Foundations'],
-  PostgreSQL: ['Payment Gateway System', 'Multi-Tenant SaaS Platform'],
-  MongoDB: ['MongoDB Certified Associate Developer'],
-  DBMS: ['NPTEL Database Management System', 'Oracle Database Foundations'],
-  DSA: ['AlgoUniversity Tech Fellow', '850+ problems solved'],
-  'Cloud Computing (AWS)': ['AWS Certified AI Practitioner', 'AWS Academy Cloud Foundations'],
-  'Machine Learning': ['B.Tech AI & ML', 'NPTEL Deep Learning'],
+  Python: ['ClinicHub', 'Wasla Retailer', 'CashTrack', 'Technodot Academy'],
+  Django: ['ClinicHub', 'Wasla Retailer', 'CashTrack'],
+  'REST APIs': ['Wasla Retailer'],
+  HTML: ['ClinicHub', 'CashTrack'],
+  CSS: ['ClinicHub', 'CashTrack'],
+  JavaScript: ['ClinicHub', 'CashTrack'],
+  React: ['Currently learning', 'Planned storefront skill'],
+  PostgreSQL: ['Wasla Retailer', 'CashTrack'],
+  SQLite: ['ClinicHub'],
+  Git: ['Source control workflow'],
+  GitHub: ['Code hosting & repositories'],
 };
 
 export type Episode = {
@@ -377,128 +307,80 @@ const jade: Palette = { from: '#03150f', via: '#0d5a40', to: '#050a08', accent: 
 export const seasons: Season[] = [
   {
     number: 1,
-    title: 'The Beginning',
-    period: '2021 – 2023',
-    synopsis: 'Intermediate years at Sri Chaitanya Junior College, Kakinada — Mathematics, Physics and Chemistry.',
+    title: 'Academic Foundation',
+    period: 'MES College Kuthuparamba · 2026',
+    synopsis: 'Pursuing a Bachelor of Business Administration (BBA) at MES College Kuthuparamba in Kerala, India.',
     episodes: [
       {
         code: 'S01 E01',
-        title: 'The Foundation',
-        description: 'BIEAP, MPC at Sri Chaitanya Junior College, Kakinada — finishing with a score of 925/1000.',
-        tags: ['MPC', 'BIEAP'],
-        runtime: 'Jun 2021 – May 2023',
+        title: 'BBA Studies',
+        description: 'Completing BBA at MES College Kuthuparamba (2026) while building a strong interest in web development and practical software.',
+        tags: ['BBA', 'MES College Kuthuparamba', 'Kerala'],
+        runtime: 'Completing 2026',
         palette: amber,
       },
     ],
   },
   {
     number: 2,
-    title: 'Enter: AI & ML',
-    period: '2023 – Present',
-    synopsis: 'B.Tech in Artificial Intelligence and Machine Learning at Aditya Engineering College, Surampalem.',
+    title: 'Python Full Stack',
+    period: 'Technodot Academy',
+    synopsis: 'Focused full-stack training with Python, Django, frontend fundamentals, relational databases, and Git.',
     episodes: [
       {
         code: 'S02 E01',
-        title: 'The Engineer',
-        description: 'Bachelor of Technology in Artificial Intelligence and Machine Learning — CGPA 9.10.',
-        tags: ['B.Tech', 'AI & ML', 'CGPA 9.10'],
-        runtime: 'Oct 2023 – Present',
-        palette: violet,
-      },
-      {
-        code: 'S02 E02',
-        title: 'The Topper',
-        description: 'AIML Branch Topper with a 9.24 SGPA for the semester.',
-        tags: ['9.24 SGPA', 'Branch Topper'],
-        runtime: 'One semester',
-        palette: crimson,
-      },
-      {
-        code: 'S02 E03',
-        title: 'The Problem Solver',
-        description: 'LeetCode 350+ (peak 1442), GFG 300+ (1436), CodeChef 200+ and HackerRank 5-star badges in C, Python, Java and SQL.',
-        tags: ['DSA', 'LeetCode', 'GFG', 'CodeChef', 'HackerRank'],
-        runtime: '850+ problems',
-        palette: jade,
+        title: 'The Training Arc',
+        description: 'Python Full Stack training at Technodot Academy — learning backend logic with Python & Django alongside HTML, CSS, JavaScript, SQLite, PostgreSQL, REST APIs, Git, and GitHub.',
+        tags: ['Python', 'Django', 'HTML/CSS/JS', 'SQL'],
+        runtime: 'Technodot Academy',
+        palette: ocean,
       },
     ],
   },
   {
     number: 3,
-    title: 'Learning to Build',
-    period: '2025 – 2026',
-    synopsis: 'One year of intensive Full-Stack Development training as a Trainee at Technical Hub Pvt Ltd.',
+    title: 'Practical Builds',
+    period: 'Project Portfolio',
+    synopsis: 'Three web application projects addressing clinic workflows, retail POS integration, and personal finance tracking.',
     episodes: [
       {
         code: 'S03 E01',
-        title: 'The Trainee',
-        description: 'Intensive Full-Stack Development training covering frontend, backend, database integration and deployment workflows.',
-        tags: ['FSD', 'Frontend', 'Backend', 'Databases'],
-        runtime: 'May 2025 – Jun 2026',
-        palette: ocean,
+        title: 'ClinicHub',
+        description: 'A clinic management application designed to organize clinic operations and manage patient-related workflows using Python, Django, HTML, CSS, JavaScript, and SQLite.',
+        tags: ['Python', 'Django', 'SQLite'],
+        runtime: 'Clinic Management',
+        palette: crimson,
       },
       {
         code: 'S03 E02',
-        title: 'The Developer',
-        description: 'Developed responsive web applications — user interfaces, server-side logic and database connectivity.',
-        tags: ['React', 'Node.js', 'Express.js'],
-        runtime: 'Technical Hub',
-        palette: violet,
+        title: 'Wasla Retailer',
+        description: 'A retail web application project designed to connect an existing POS system with an online product catalog and customer shopping workflow.',
+        tags: ['Django', 'PostgreSQL', 'REST APIs', 'SQL Server'],
+        runtime: 'POS Integration',
+        palette: amber,
       },
       {
         code: 'S03 E03',
-        title: 'The Deployer',
-        description: 'Deployed and managed web applications with version control, debugging and end-to-end development practices.',
-        tags: ['Git / GitHub', 'Deployment'],
-        runtime: 'Technical Hub',
+        title: 'CashTrack',
+        description: 'An expense tracking application for recording and monitoring personal expenses with Python, Django, PostgreSQL, HTML, CSS, and JavaScript.',
+        tags: ['Python', 'Django', 'PostgreSQL'],
+        runtime: 'Expense Tracking',
         palette: jade,
       },
     ],
   },
   {
     number: 4,
-    title: 'Building Real Products',
-    period: '2026',
-    synopsis: 'Three Originals — an AI platform, a payment gateway and a multi-tenant SaaS — plus national-level recognition.',
+    title: "What's Next",
+    period: 'Currently Learning',
+    synopsis: 'Building practical digital solutions with clean code and continuous learning.',
     episodes: [
       {
         code: 'S04 E01',
-        title: 'The AI Builder',
-        description: 'PolicyGuard AI — LLM-based Q&A and key-information extraction across 500+ policy documents at 92% accuracy.',
-        tags: ['Python', 'NLP', 'LLM'],
-        runtime: '2026',
-        palette: crimson,
-      },
-      {
-        code: 'S04 E02',
-        title: 'The Architect',
-        description: 'Payment Gateway System and Multi-Tenant SaaS Platform — state machines, microservices, tenant isolation and RBAC.',
-        tags: ['Node.js', 'PostgreSQL', 'Docker'],
-        runtime: '2026',
-        palette: amber,
-      },
-      {
-        code: 'S04 E03',
-        title: 'The Fellow',
-        description: 'Selected as a Tech Fellow at AlgoUniversity and reached the Semi-Finals of Flipkart GRiD 7.0.',
-        tags: ['AlgoUniversity', 'Flipkart GRiD 7.0'],
-        runtime: 'National stage',
-        palette: ocean,
-      },
-    ],
-  },
-  {
-    number: 5,
-    title: "What's Next",
-    period: 'Now streaming',
-    synopsis: 'The interests on the resume point to the next arc of the story.',
-    episodes: [
-      {
-        code: 'S05 E01',
-        title: 'The Next Chapter',
-        description: 'Exploring System Design, Cloud Computing (AWS) and Machine Learning.',
-        tags: ['System Design', 'AWS', 'Machine Learning'],
-        runtime: 'In production',
+        title: 'Learning React',
+        description: 'Expanding frontend capabilities with React while continuing to build real-world full-stack web applications.',
+        tags: ['React (Learning)', 'Clean Code', 'Web Apps'],
+        runtime: 'In progress',
         palette: violet,
       },
     ],
@@ -508,16 +390,16 @@ export const seasons: Season[] = [
 export type TopPick = { label: string; title: string; detail: string; palette: Palette };
 
 export const topPicks: TopPick[] = [
-  { label: 'Primary language', title: 'Java', detail: 'Listed as primary on the resume • Oracle certified', palette: amber },
-  { label: 'The AI Original', title: 'PolicyGuard AI', detail: '500+ documents • 92% accuracy', palette: crimson },
-  { label: 'Biggest stage', title: 'Flipkart GRiD 7.0', detail: 'Semi-Finalist', palette: ocean },
-  { label: 'National selection', title: 'AlgoUniversity', detail: 'Tech Fellow', palette: violet },
-  { label: 'Academic high', title: 'Branch Topper', detail: '9.24 SGPA in AI & ML', palette: jade },
-  { label: 'Cloud credential', title: 'AWS AI Practitioner', detail: 'AWS Certified', palette: amber },
-  { label: 'Problems solved', title: '850+', detail: 'LeetCode 350+ • GFG 300+ • CodeChef 200+', palette: crimson },
-  { label: 'The training arc', title: '1 Year of FSD', detail: 'Technical Hub Pvt Ltd', palette: ocean },
-  { label: 'Database credential', title: 'MongoDB', detail: 'Certified Associate Developer', palette: jade },
-  { label: 'Current focus', title: 'System Design', detail: 'with Cloud (AWS) & Machine Learning', palette: violet },
+  { label: 'Core language', title: 'Python', detail: 'Backend logic across all three projects', palette: amber },
+  { label: 'Web framework', title: 'Django', detail: 'Full-stack architecture & ORM', palette: crimson },
+  { label: 'Project 01', title: 'ClinicHub', detail: 'Clinic operations & patient workflows', palette: ocean },
+  { label: 'Project 02', title: 'Wasla Retailer', detail: 'POS & retail web integration scope', palette: amber },
+  { label: 'Project 03', title: 'CashTrack', detail: 'Personal expense recording & monitoring', palette: jade },
+  { label: 'Databases', title: 'PostgreSQL & SQLite', detail: 'Relational storage for web apps', palette: violet },
+  { label: 'Integration', title: 'REST APIs', detail: 'Connecting POS & web workflows', palette: ocean },
+  { label: 'Frontend', title: 'HTML · CSS · JS', detail: 'Core browser interfaces', palette: crimson },
+  { label: 'Currently learning', title: 'React', detail: 'Modern component-based UI', palette: jade },
+  { label: 'Training', title: 'Technodot Academy', detail: 'Python Full Stack training', palette: violet },
 ];
 
 /** Slides for the "▶ Play Intro" cinematic sequence. */
@@ -525,73 +407,74 @@ export type IntroSlide = { kicker: string; title: string; lines: string[]; chips
 
 export const introSlides: IntroSlide[] = [
   {
-    kicker: 'Education',
-    title: 'B.Tech · AI & ML',
-    lines: ['Aditya Engineering College, Surampalem', 'October 2023 – Present'],
-    chips: ['CGPA 9.10'],
+    kicker: 'Identity',
+    title: 'PC Nidhal Mohammed',
+    lines: ['Python Full Stack Developer', 'Based in Kerala, India'],
   },
   {
-    kicker: 'Skills',
-    title: 'Java first.',
-    lines: ['Python, C, C++ · React, Node.js, Express.js', 'PostgreSQL, MongoDB, MySQL · Docker, REST, JWT'],
-    chips: ['Java', 'Python', 'React', 'Node.js', 'Docker', 'PostgreSQL'],
+    kicker: 'Education',
+    title: 'BBA · Class of 2026',
+    lines: ['MES College Kuthuparamba', 'Completing 2026'],
   },
   {
     kicker: 'Training',
-    title: 'The Training Arc',
-    lines: ['One year of intensive Full‑Stack Development training', 'Trainee · Technical Hub Pvt Ltd · May 2025 – June 2026', 'Frontend · Backend · Databases · Deployment'],
+    title: 'Python Full Stack',
+    lines: ['Technodot Academy', 'Web applications, databases & APIs'],
+  },
+  {
+    kicker: 'Tech Stack',
+    title: 'Core Toolkit',
+    lines: ['Python · Django · HTML · CSS · JavaScript', 'SQLite · PostgreSQL · REST APIs · Git · GitHub'],
+    chips: ['Python', 'Django', 'JavaScript', 'PostgreSQL', 'SQLite', 'React (Learning)'],
   },
   {
     kicker: 'Projects',
     title: 'Three Originals',
-    lines: ['PolicyGuard AI — 500+ documents, 92% accuracy', 'Payment Gateway — 1,000+ transactions, 99.8% uptime', 'Multi-Tenant SaaS — 50+ tenants, zero unauthorized access'],
+    lines: ['ClinicHub — Clinic Management System', 'Wasla Retailer — POS & Retail Web Integration', 'CashTrack — Expense Tracking Application'],
   },
   {
-    kicker: 'Achievements',
-    title: 'Top Moments',
-    lines: ['Tech Fellow — AlgoUniversity', 'Semi-Finalist — Flipkart GRiD 7.0', 'AIML Branch Topper — 9.24 SGPA'],
-  },
-  {
-    kicker: 'Certified',
-    title: '16 Certifications',
-    lines: ['AWS · MongoDB · Oracle · GitHub · Pearson', 'NPTEL · Cisco · Udemy'],
-  },
-  {
-    kicker: 'Current mission',
-    title: 'Now exploring',
-    lines: ['System Design · Cloud Computing (AWS) · Machine Learning'],
+    kicker: 'Mission',
+    title: 'Continuous Learning',
+    lines: ['Currently learning React', 'Building practical digital solutions with clean code'],
   },
 ];
 
-export type ProfileId = 'sushmita' | 'recruiter' | 'developer' | 'creative';
+export type ProfileId = 'main' | 'recruiter' | 'developer' | 'creative';
 export type SectionId = 'about' | 'journey' | 'originals' | 'picks' | 'skills' | 'moments' | 'story';
+
+export const primaryProfileId: ProfileId = 'main';
 
 export const viewerProfiles: {
   id: ProfileId;
   name: string;
   blurb: string;
   color: string;
+  isPrimary?: boolean;
+  glyph?: string;
   order: SectionId[];
 }[] = [
   {
-    id: 'sushmita',
-    name: 'Sushmita',
+    id: 'main',
+    name: 'PC Nidhal',
     blurb: 'The full series, in order',
     color: '#e5132b',
+    isPrimary: true,
     order: ['about', 'journey', 'originals', 'picks', 'skills', 'moments', 'story'],
   },
   {
     id: 'recruiter',
     name: 'Recruiter',
-    blurb: 'Resume, achievements & skills first',
+    blurb: 'Resume, skills & projects first',
     color: '#4cc9ff',
-    order: ['story', 'moments', 'skills', 'originals', 'about', 'journey', 'picks'],
+    glyph: 'R',
+    order: ['story', 'skills', 'originals', 'moments', 'about', 'journey', 'picks'],
   },
   {
     id: 'developer',
     name: 'Developer',
-    blurb: 'Projects, stack & GitHub first',
+    blurb: 'Projects, stack & workflow first',
     color: '#46e3a8',
+    glyph: '</>',
     order: ['originals', 'skills', 'journey', 'moments', 'about', 'picks', 'story'],
   },
   {
@@ -599,16 +482,35 @@ export const viewerProfiles: {
     name: 'Creative',
     blurb: 'The story arc & highlights first',
     color: '#ffb547',
+    glyph: '✦',
     order: ['journey', 'picks', 'originals', 'moments', 'about', 'skills', 'story'],
   },
 ];
 
-export const sectionMeta: Record<SectionId, { nav: string; card: string; meta: string; palette: Palette }> = {
-  about: { nav: 'About', card: 'About Me', meta: 'The Pilot • Education & training', palette: violet },
-  journey: { nav: 'Journey', card: 'My Journey', meta: `${seasons.length} Seasons • ${seasons.reduce((n, s) => n + s.episodes.length, 0)} Episodes`, palette: amber },
-  originals: { nav: 'Originals', card: 'My Projects', meta: `${projects.length} Originals • 2026`, palette: crimson },
-  picks: { nav: 'Top Picks', card: 'Top Picks', meta: 'Top 10 from the resume', palette: jade },
-  skills: { nav: 'Skills', card: 'My Skills', meta: `${skillCategories.length} Categories`, palette: ocean },
-  moments: { nav: 'Moments', card: 'My Achievements', meta: `${achievements.length} Moments • ${certifications.length} Certifications`, palette: crimson },
-  story: { nav: 'Resume', card: 'The Full Story', meta: 'Resume • View & download', palette: violet },
+export const sectionMeta: Record<SectionId, { nav: string; card: string; meta: string; glyph: string; palette: Palette }> = {
+  about: { nav: 'About', card: 'About Me', meta: 'The Pilot • Education & training', glyph: profile.brandInitial, palette: violet },
+  journey: {
+    nav: 'Journey',
+    card: 'My Journey',
+    meta: `${seasons.length} Seasons • ${seasons.reduce((n, s) => n + s.episodes.length, 0)} Episodes`,
+    glyph: `S${String(seasons[0]?.number ?? 1).padStart(2, '0')}`,
+    palette: amber,
+  },
+  originals: {
+    nav: 'Originals',
+    card: 'My Projects',
+    meta: `${projects.length} Originals • 2026`,
+    glyph: String(projects.length),
+    palette: crimson,
+  },
+  picks: { nav: 'Top Picks', card: 'Top Picks', meta: `Top ${topPicks.length} highlights`, glyph: String(topPicks.length), palette: jade },
+  skills: { nav: 'Skills', card: 'My Skills', meta: `${skillCategories.length} Categories`, glyph: '{ }', palette: ocean },
+  moments: {
+    nav: 'Milestones',
+    card: 'Milestones',
+    meta: `${achievements.length} Verified Milestones`,
+    glyph: '★',
+    palette: crimson,
+  },
+  story: { nav: 'Resume', card: 'The Full Story', meta: 'Overview & profile sheet', glyph: 'CV', palette: violet },
 };

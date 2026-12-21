@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { motion } from 'framer-motion';
 import { achievements, certifications, education, experience, profile, projects, skillCategories } from '../data/portfolio';
 import { EASE, Magnetic, SectionHeading } from './fx';
 
 /** THE FULL STORY — a designed resume preview plus view / download actions. */
 export default function ResumeSection({ onView }: { onView: () => void }) {
+  const totalSkills = skillCategories.reduce((n, c) => n + c.skills.length, 0);
   return (
     <>
       <SectionHeading kicker="The screenplay" title="The Full Story" />
@@ -22,7 +23,7 @@ export default function ResumeSection({ onView }: { onView: () => void }) {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="font-serif text-3xl italic leading-tight text-bone">Every episode, on one page.</p>
           <p className="mt-3 text-sm leading-relaxed text-mist">
-            Education, training, projects, achievements and {certifications.length} certifications — view it here or take a copy with you.
+            Education, training, projects, and technical skills{certifications.length > 0 ? ` · ${certifications.length} certifications` : ''} — view the full profile sheet here.
           </p>
           <div className="mt-6 flex flex-col gap-3">
             <Magnetic className="w-full">
@@ -35,22 +36,24 @@ export default function ResumeSection({ onView }: { onView: () => void }) {
                 ▶ View Resume
               </button>
             </Magnetic>
-            <Magnetic className="w-full">
-              <a
-                href={profile.resumePdf}
-                download="Sushmita_Dasari_Resume.pdf"
-                data-cursor="link"
-                className="glass flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-6 text-[15px] font-semibold text-bone transition hover:bg-white/15"
-              >
-                ⤓ Download Resume
-              </a>
-            </Magnetic>
+            {profile.resumePdf && (
+              <Magnetic className="w-full">
+                <a
+                  href={profile.resumePdf}
+                  download={profile.resumeFileName}
+                  data-cursor="link"
+                  className="glass flex min-h-12 w-full items-center justify-center gap-2 rounded-md px-6 text-[15px] font-semibold text-bone transition hover:bg-white/15"
+                >
+                  ⤓ Download Resume
+                </a>
+              </Magnetic>
+            )}
           </div>
           <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-white/10 text-center">
             {[
-              { v: education[0].score.replace('CGPA ', ''), k: 'CGPA' },
+              { v: profile.completionYear, k: 'Class' },
               { v: String(projects.length), k: 'Originals' },
-              { v: String(certifications.length), k: 'Certs' },
+              { v: String(certifications.length > 0 ? certifications.length : totalSkills), k: certifications.length > 0 ? 'Certs' : 'Skills' },
             ].map((s) => (
               <div key={s.k} className="bg-ink-2 px-2 py-4">
                 <dd className="font-display text-3xl leading-none text-bone">{s.v}</dd>
@@ -97,16 +100,25 @@ export function ResumeSheet() {
           <h3 className="mt-1 font-display text-[clamp(1.9rem,4.4vw,3.2rem)] leading-[0.9] tracking-wide text-bone">{profile.fullName}</h3>
         </div>
         <div className="text-xs leading-relaxed text-mist sm:text-right">
-          <a href={`mailto:${profile.email}`} className="block hover:text-bone">
-            {profile.email}
-          </a>
-          <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="hover:text-bone">
-            LinkedIn ↗
-          </a>
-          {' · '}
-          <a href={profile.links.github} target="_blank" rel="noreferrer" className="hover:text-bone">
-            GitHub ↗
-          </a>
+          {profile.email ? (
+            <a href={`mailto:${profile.email}`} className="block hover:text-bone">
+              {profile.email}
+            </a>
+          ) : (
+            <span className="block text-bone/80">{profile.role}</span>
+          )}
+          {profile.socialLinks.length > 0 ? (
+            profile.socialLinks.map((s, i) => (
+              <Fragment key={s.label}>
+                {i > 0 && ' · '}
+                <a href={s.href} target="_blank" rel="noreferrer" className="hover:text-bone">
+                  {s.label} ↗
+                </a>
+              </Fragment>
+            ))
+          ) : (
+            <span className="text-smoke">{profile.location}</span>
+          )}
         </div>
       </header>
 
@@ -127,7 +139,7 @@ export function ResumeSheet() {
             </div>
           ))}
 
-          <H>Work Experience</H>
+          <H>{profile.resumeExperienceHeading}</H>
           {experience.map((x) => (
             <div key={x.company}>
               <div className="flex flex-wrap justify-between gap-x-3">
@@ -170,24 +182,32 @@ export function ResumeSheet() {
             ))}
           </div>
 
-          <H>Achievements</H>
-          <ul className="space-y-2">
-            {achievements.map((a) => (
-              <li key={a.id} className="text-xs leading-relaxed text-mist">
-                <span className="font-semibold text-bone">
-                  {a.title} — {a.org}.
-                </span>{' '}
-                {a.detail}
-              </li>
-            ))}
-          </ul>
+          {achievements.length > 0 && (
+            <>
+              <H>Milestones</H>
+              <ul className="space-y-2">
+                {achievements.map((a) => (
+                  <li key={a.id} className="text-xs leading-relaxed text-mist">
+                    <span className="font-semibold text-bone">
+                      {a.title} — {a.org}.
+                    </span>{' '}
+                    {a.detail}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
-          <H>Certifications</H>
-          <p className="text-xs leading-relaxed text-mist">
-            {Array.from(new Set(certifications.map((c) => c.issuer)))
-              .map((iss) => `${iss}: ${certifications.filter((c) => c.issuer === iss).map((c) => c.name).join(', ')}`)
-              .join(' · ')}
-          </p>
+          {certifications.length > 0 && (
+            <>
+              <H>Certifications</H>
+              <p className="text-xs leading-relaxed text-mist">
+                {Array.from(new Set(certifications.map((c) => c.issuer)))
+                  .map((iss) => `${iss}: ${certifications.filter((c) => c.issuer === iss).map((c) => c.name).join(', ')}`)
+                  .join(' · ')}
+              </p>
+            </>
+          )}
         </div>
       </div>
     </article>

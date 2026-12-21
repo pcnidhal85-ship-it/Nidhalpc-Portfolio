@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
 import { introSlides, profile } from '../data/portfolio';
 import { useScrollLock } from '../hooks/smoothScroll';
 import { useReducedMotionPref } from '../hooks/useMedia';
+import { IntroSfxEngine } from '../utils/introSfx';
 import { EASE } from './fx';
 
 const SLIDE_MS = 3600;
@@ -17,7 +18,37 @@ export default function PlayIntro({ onClose }: { onClose: () => void }) {
   const [phase, setPhase] = useState<'zoom' | 'reel' | 'end'>(reduced ? 'reel' : 'zoom');
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const progress = useMotionValue(0);
+  const sfxRef = useRef<IntroSfxEngine | null>(null);
+  const portraitSrc = profile.portrait.heroSrc || profile.portrait.src;
+
+  const closeWithSfx = useCallback(() => {
+    sfxRef.current?.playOut();
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const sfx = new IntroSfxEngine();
+    sfxRef.current = sfx;
+    void sfx.unlock().then((ok) => {
+      if (ok) sfx.playIn();
+    });
+    return () => {
+      sfx.dispose();
+      sfxRef.current = null;
+    };
+  }, [reduced]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const sfx = sfxRef.current;
+    if (!sfx) return;
+    if (phase === 'reel' && index > 0) sfx.playSweep();
+    else if (phase === 'reel' && index === 0) sfx.playTitleDrop();
+    else if (phase === 'end') sfx.playReady();
+  }, [phase, index, reduced]);
 
   useEffect(() => {
     if (phase !== 'zoom') return;
@@ -61,13 +92,13 @@ export default function PlayIntro({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     if (phase !== 'end') return;
-    const t = window.setTimeout(onClose, 2200);
+    const t = window.setTimeout(closeWithSfx, 2200);
     return () => clearTimeout(t);
-  }, [phase, onClose]);
+  }, [phase, closeWithSfx]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') closeWithSfx();
       if (e.key === 'ArrowRight') next();
       if (e.key === 'ArrowLeft') prev();
       if (e.key === ' ') {
@@ -77,7 +108,7 @@ export default function PlayIntro({ onClose }: { onClose: () => void }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, next, prev]);
+  }, [closeWithSfx, next, prev]);
 
   const slide = introSlides[index];
 
@@ -93,21 +124,24 @@ export default function PlayIntro({ onClose }: { onClose: () => void }) {
       aria-label="Intro highlight reel"
     >
       {/* Zoom into the portrait */}
-      <motion.div
-        className="absolute inset-0 flex items-end justify-center"
-        initial={{ scale: 1, opacity: 1 }}
-        animate={phase === 'zoom' ? { scale: [1, 1.08, 2.6], opacity: [0.9, 1, 0] } : { opacity: 0.1, scale: 1.25, filter: 'blur(4px)' }}
-        transition={{ duration: phase === 'zoom' ? 1.7 : 1.2, ease: [0.7, 0, 0.2, 1], times: phase === 'zoom' ? [0, 0.3, 1] : undefined }}
-        style={{ transformOrigin: '50% 30%' }}
-      >
-        <img
-          src={profile.portrait.src}
-          srcSet={profile.portrait.srcSet}
-          sizes="100vw"
-          alt=""
-          className="h-[88vh] w-auto max-w-none object-contain [mask-image:linear-gradient(to_bottom,black_60%,transparent)]"
-        />
-      </motion.div>
+      {portraitSrc && !imgFailed && (
+        <motion.div
+          className="absolute inset-0 flex items-end justify-center"
+          initial={{ scale: 1, opacity: 1 }}
+          animate={phase === 'zoom' ? { scale: [1, 1.08, 2.6], opacity: [0.9, 1, 0] } : { opacity: 0.1, scale: 1.25, filter: 'blur(4px)' }}
+          transition={{ duration: phase === 'zoom' ? 1.7 : 1.2, ease: [0.7, 0, 0.2, 1], times: phase === 'zoom' ? [0, 0.3, 1] : undefined }}
+          style={{ transformOrigin: '50% 30%' }}
+        >
+          <img
+            src={portraitSrc}
+            srcSet={profile.portrait.srcSet}
+            sizes="100vw"
+            alt=""
+            onError={() => setImgFailed(true)}
+            className="h-[88vh] w-auto max-w-none object-contain [mask-image:linear-gradient(to_bottom,black_60%,transparent)]"
+          />
+        </motion.div>
+      )}
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgba(120,10,25,0.35),transparent_70%)]" />
 
       {/* progress bars */}
@@ -206,7 +240,7 @@ export default function PlayIntro({ onClose }: { onClose: () => void }) {
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={closeWithSfx}
           data-cursor="close"
           className="rounded-full bg-bone px-5 py-2.5 text-xs font-bold tracking-[0.18em] text-ink transition hover:bg-white"
         >

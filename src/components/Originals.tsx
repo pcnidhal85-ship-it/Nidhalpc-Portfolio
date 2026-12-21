@@ -23,7 +23,7 @@ function Intro() {
       </p>
       <RevealText as="h2" text="ORIGINALS" className="font-display text-[clamp(3.5rem,9vw,8rem)] leading-[0.85] text-bone" />
       <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-mist">
-        Three productions from the resume — an AI platform, a payment gateway and a multi-tenant SaaS. Open any title for the full story.
+        {profile.originalsIntro}
       </p>
       <p className="mt-6 hidden text-xs tracking-[0.24em] text-smoke lg:block">SCROLL TO BROWSE →</p>
     </div>
@@ -31,6 +31,16 @@ function Intro() {
 }
 
 function Outro() {
+  if (!profile.links.github) {
+    return (
+      <div className="flex aspect-[3/4] w-[70vw] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/15 px-6 text-center sm:w-[44vw] lg:aspect-auto lg:h-[66vh] lg:w-[24vw]">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 text-2xl text-mist">↗</span>
+        <span className="font-display text-3xl tracking-wide text-bone">GitHub Projects</span>
+        <span className="text-xs text-smoke">Repository links coming soon</span>
+      </div>
+    );
+  }
+  const handle = profile.githubHandle || profile.links.github.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   return (
     <a
       href={profile.links.github}
@@ -41,9 +51,51 @@ function Outro() {
     >
       <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 text-2xl text-bone transition group-hover:scale-110 group-hover:border-crimson-2 group-hover:text-crimson-2">↗</span>
       <span className="font-display text-3xl tracking-wide text-bone">More on GitHub</span>
-      <span className="text-xs text-mist">github.com/Sushmitadasari</span>
+      <span className="text-xs text-mist">{handle}</span>
     </a>
   );
+}
+
+function getDocTop(el: HTMLElement): number {
+  let top = 0;
+  let cur: HTMLElement | null = el;
+  while (cur) {
+    top += cur.offsetTop;
+    cur = cur.offsetParent as HTMLElement | null;
+  }
+  return top;
+}
+
+/** Scrolls directly to a project card inside Originals (handles desktop pinned scroll and mobile horizontal rail). */
+export function scrollToProjectElement(
+  projectId: string,
+  scrollTo: (target: string | HTMLElement | number, opts?: { offset?: number; immediate?: boolean; force?: boolean }) => void,
+  opts: { immediate?: boolean; force?: boolean } = {},
+) {
+  const card = document.getElementById(`project-card-${projectId}`);
+  if (!card) {
+    scrollTo('#originals', { offset: 0, ...opts });
+    return;
+  }
+
+  const wrap = document.querySelector<HTMLElement>('[data-originals-wrap]');
+  const track = document.querySelector<HTMLElement>('[data-originals-track]');
+  if (wrap && track) {
+    const trackDist = Math.max(0, track.scrollWidth - window.innerWidth);
+    const wrapDist = Math.max(0, wrap.offsetHeight - window.innerHeight);
+    const desiredX = Math.min(trackDist, Math.max(0, card.offsetLeft - (window.innerWidth - card.offsetWidth) / 2));
+    const progress = trackDist > 0 ? desiredX / trackDist : 0;
+    const targetY = getDocTop(wrap) + progress * wrapDist;
+    scrollTo(targetY, { offset: 0, ...opts });
+    return;
+  }
+
+  const rail = document.querySelector<HTMLElement>('[data-originals-rail]');
+  scrollTo('#originals', { offset: 0, ...opts });
+  if (rail) {
+    const targetLeft = Math.max(0, card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2);
+    rail.scrollTo({ left: targetLeft, behavior: opts.immediate ? 'auto' : 'smooth' });
+  }
 }
 
 function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
@@ -75,10 +127,10 @@ function PinnedOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
   const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <div ref={wrap} style={{ height: `calc(100vh + ${dist}px)` }} className="relative">
+    <div ref={wrap} data-originals-wrap style={{ height: `calc(100vh + ${dist}px)` }} className="relative">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_60%_at_70%_50%,rgba(229,19,43,0.10),transparent_70%)]" />
-        <motion.div ref={track} style={{ x }} className="gutter relative flex items-center gap-8 pr-[12vw]" data-cursor="drag">
+        <motion.div ref={track} data-originals-track style={{ x }} className="gutter relative flex items-center gap-8 pr-[12vw]" data-cursor="drag">
           <Intro />
           {projects.map((p, i) => (
             <ProjectCard key={p.id} project={p} index={i} onOpen={() => onOpen(p)} />
@@ -103,6 +155,7 @@ function RailOriginals({ onOpen }: { onOpen: (p: Project) => void }) {
         <Intro />
       </div>
       <motion.div
+        data-originals-rail
         className="rail gutter flex snap-x snap-mandatory gap-4 overflow-x-auto pb-6"
         initial={{ opacity: 0, x: 60 }}
         whileInView={{ opacity: 1, x: 0 }}

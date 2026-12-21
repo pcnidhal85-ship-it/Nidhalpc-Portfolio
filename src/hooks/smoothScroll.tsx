@@ -2,8 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useRef, type ReactNo
 import Lenis from 'lenis';
 import { useReducedMotionPref } from './useMedia';
 
+type ScrollOpts = { offset?: number; immediate?: boolean; force?: boolean };
+
 type ScrollApi = {
-  scrollTo: (target: string | HTMLElement | number, opts?: { offset?: number; immediate?: boolean }) => void;
+  scrollTo: (target: string | HTMLElement | number, opts?: ScrollOpts) => void;
   lock: () => void;
   unlock: () => void;
 };
@@ -14,6 +16,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const reduced = useReducedMotionPref();
   const lenisRef = useRef<Lenis | null>(null);
   const locks = useRef(0);
+  const pendingScroll = useRef<{ target: string | HTMLElement | number; opts: ScrollOpts } | null>(null);
 
   useEffect(() => {
     if (reduced) return;
@@ -32,17 +35,29 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
   }, [reduced]);
 
-  const scrollTo = useCallback<ScrollApi['scrollTo']>((target, opts = {}) => {
+  const runScroll = useCallback((target: string | HTMLElement | number, opts: ScrollOpts = {}) => {
     const offset = opts.offset ?? -72;
     const el = typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target;
     if (el === null) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset, immediate: opts.immediate, duration: 1.4 });
+      lenisRef.current.scrollTo(el, { offset, immediate: opts.immediate, force: opts.force, duration: 1.4 });
     } else {
       const top = typeof el === 'number' ? el : el.getBoundingClientRect().top + window.scrollY + offset;
       window.scrollTo({ top, behavior: opts.immediate ? 'auto' : 'smooth' });
     }
   }, []);
+
+  const scrollTo = useCallback<ScrollApi['scrollTo']>(
+    (target, opts = {}) => {
+      if (locks.current > 0 && !opts.force) {
+        pendingScroll.current = { target, opts };
+        return;
+      }
+      pendingScroll.current = null;
+      runScroll(target, opts);
+    },
+    [runScroll],
+  );
 
   const lock = useCallback(() => {
     locks.current += 1;
@@ -55,8 +70,13 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     if (locks.current === 0) {
       lenisRef.current?.start();
       document.documentElement.style.overflow = '';
+      const pending = pendingScroll.current;
+      if (pending) {
+        pendingScroll.current = null;
+        requestAnimationFrame(() => runScroll(pending.target, pending.opts));
+      }
     }
-  }, []);
+  }, [runScroll]);
 
   return <ScrollCtx.Provider value={{ scrollTo, lock, unlock }}>{children}</ScrollCtx.Provider>;
 }
