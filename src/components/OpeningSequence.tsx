@@ -10,12 +10,15 @@ import { EASE, Magnetic } from './fx';
  * black -> center dot -> ! domino tilt -> metallic PC NIDHAL -> PORTFOLIO + starfield -> particle portrait assembly (cursor-repelling) -> ▶ PLAY
  */
 const TIMELINE = [
-  { at: 180, beat: 1 }, // center dot -> !
-  { at: 1150, beat: 2 }, // ! domino sweep -> PC NIDHAL
-  { at: 2450, beat: 3 }, // PORTFOLIO + starfield scatter
-  { at: 3250, beat: 4 }, // particles assemble into halftone portrait
-  { at: 4650, beat: 5 }, // role + ▶ PLAY
+  { at: 60, beat: 1 }, // center dot -> !
+  { at: 1050, beat: 2 }, // ! domino sweep -> PC NIDHAL
+  { at: 2350, beat: 3 }, // PORTFOLIO + starfield scatter
+  { at: 3150, beat: 4 }, // particles assemble into halftone portrait
+  { at: 4550, beat: 5 }, // role + ▶ ENTER SERIES
 ];
+
+const AUTO_COMPLETE_MS = 6500;
+const REDUCED_COMPLETE_MS = 1600;
 
 type DotParticle = {
   tx: number;
@@ -35,61 +38,41 @@ type DotParticle = {
 export default function OpeningSequence({ onDone }: { onDone: () => void }) {
   const reduced = useReducedMotionPref();
   const fine = useFinePointer();
-  const [beat, setBeat] = useState(reduced ? 5 : 0);
-  const [started, setStarted] = useState(reduced);
-  const [needsGesture, setNeedsGesture] = useState(false);
+  const [beat, setBeat] = useState(reduced ? 5 : 1);
   const [muted, setMuted] = useState(false);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const beatRef = useRef(beat);
   beatRef.current = beat;
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
+  const finishedRef = useRef(false);
 
   const sfxRef = useRef<IntroSfxEngine | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const portraitSrc = profile.portrait.heroSrc || profile.portrait.src;
 
   const finish = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
     sfxRef.current?.playOut();
     onDone();
   }, [onDone]);
 
-  const startWithAudio = useCallback(async () => {
-    const sfx = sfxRef.current;
-    if (sfx) {
-      sfx.setMuted(false);
-      setMuted(false);
-      const ok = await sfx.unlock();
-      if (ok) {
-        setAudioUnlocked(true);
-      }
-    }
-    setNeedsGesture(false);
-    setStarted(true);
-  }, []);
-
-  const startMuted = useCallback(() => {
-    setMuted(true);
-    sfxRef.current?.setMuted(true);
-    setNeedsGesture(false);
-    setStarted(true);
-  }, []);
-
-  // Initialize Web Audio SFX engine; auto-start if browser allows audio, otherwise show minimal 1-tap start
+  // Opportunistic Web Audio SFX initialization — never blocks visual intro or portfolio transition
   useEffect(() => {
     const sfx = new IntroSfxEngine();
     sfxRef.current = sfx;
 
     let cancelled = false;
     const tryUnlock = async () => {
-      const ok = await sfx.unlock();
-      if (cancelled) return;
-      if (ok) {
-        setAudioUnlocked(true);
-        setNeedsGesture(false);
-        setStarted(true);
-      } else {
-        setNeedsGesture(true);
+      try {
+        const ok = await sfx.unlock();
+        if (cancelled) return;
+        if (ok) {
+          setAudioUnlocked(true);
+        }
+      } catch {
+        /* autoplay blocked — continue intro silently */
       }
     };
 
@@ -116,9 +99,9 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
     sfxRef.current?.setMuted(muted);
   }, [muted]);
 
-  // Play minimal beat-synced SFX cues (strictly non-intrusive)
+  // Play minimal beat-synced SFX cues when audio is available
   useEffect(() => {
-    if (reduced || muted || !started) return;
+    if (reduced || muted || !audioUnlocked) return;
     const sfx = sfxRef.current;
     if (!sfx) return;
     if (beat === 1) sfx.playIn();
@@ -126,30 +109,31 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
     else if (beat === 3) sfx.playTitleDrop();
     else if (beat === 4) sfx.playConverge();
     else if (beat === 5) sfx.playReady();
-  }, [beat, reduced, muted, started]);
+  }, [beat, reduced, muted, audioUnlocked]);
 
+  // Unconditional timeline + automatic transition to main portfolio
   useEffect(() => {
-    if (reduced || !started) return;
+    if (reduced) {
+      const doneTimer = window.setTimeout(finish, REDUCED_COMPLETE_MS);
+      return () => clearTimeout(doneTimer);
+    }
     const timers = TIMELINE.map(({ at, beat: b }) => window.setTimeout(() => setBeat(b), at));
-    return () => timers.forEach(clearTimeout);
-  }, [reduced, started]);
+    const doneTimer = window.setTimeout(finish, AUTO_COMPLETE_MS);
+    return () => {
+      timers.forEach(clearTimeout);
+      clearTimeout(doneTimer);
+    };
+  }, [reduced, finish]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' || e.key === 'Enter') {
         finish();
-        return;
       }
-      if (needsGesture && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        void startWithAudio();
-        return;
-      }
-      if (started && e.key === 'Enter') finish();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [finish, needsGesture, started, startWithAudio]);
+  }, [finish]);
 
   // Halftone particle portrait assembly + cursor repulsion canvas
   useEffect(() => {
@@ -470,41 +454,6 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[44vh] bg-gradient-to-t from-[#040406] via-[#040406]/75 to-transparent"
       />
-
-      {/* Minimal 1-click entry when browser autoplay policy blocks sound on cold load */}
-      <AnimatePresence>
-        {needsGesture && !started && (
-          <motion.div
-            key="audio-gate"
-            className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-5 px-4 text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0.96, filter: 'blur(8px)' }}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            <p className="font-sans text-[10px] font-bold uppercase tracking-[0.44em] text-crimson-2 sm:text-xs">
-              {profile.originalLabel}
-            </p>
-            <Magnetic>
-              <button
-                type="button"
-                data-cursor="play"
-                onClick={() => void startWithAudio()}
-                className="group flex items-center gap-3 rounded-full border border-crimson-2/50 bg-ink-2/90 px-8 py-4 font-sans text-sm font-bold tracking-[0.18em] text-bone shadow-[0_0_50px_rgba(229,19,43,0.3)] transition hover:border-crimson-2 hover:bg-crimson hover:text-white sm:text-base"
-              >
-                <span className="text-base transition-transform group-hover:scale-110">♪</span> ENTER WITH SOUND
-              </button>
-            </Magnetic>
-            <button
-              type="button"
-              onClick={startMuted}
-              className="text-[11px] font-semibold tracking-[0.22em] text-smoke transition hover:text-mist"
-            >
-              CONTINUE MUTED
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* BEAT 1 & 2: Center Dot -> ! -> Domino Sweep revealing PC NIDHAL */}
       <AnimatePresence>
