@@ -5,6 +5,8 @@
 
 export type Palette = { from: string; via: string; to: string; accent: string };
 
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 export const profile = {
   fullName: 'PC Nidhal Mohammed',
   displayName: 'PC Nidhal',
@@ -38,13 +40,13 @@ export const profile = {
   resumeFileName: 'PC_Nidhal_Mohammed_Resume.pdf',
   resumeTitle: 'PC Nidhal Mohammed resume',
   portrait: {
-    src: '/assets/avatar/avatar-main.webp',
-    heroSrc: '/assets/avatar/avatar-hero.webp',
-    aboutSrc: '/assets/avatar/avatar-about.webp',
-    srcSet: '/assets/avatar/avatar-420.webp 420w, /assets/avatar/avatar-main.webp 720w, /assets/avatar/avatar-hero.webp 896w',
-    avatarSrc: '/assets/avatar/avatar-profile.webp',
-    transparentPng: '/assets/avatar/avatar-transparent.png',
-    transparentWebp: '/assets/avatar/avatar-transparent.webp',
+    src: asset('assets/avatar/avatar-main.webp'),
+    heroSrc: asset('assets/avatar/avatar-hero.webp'),
+    aboutSrc: asset('assets/avatar/avatar-about.webp'),
+    srcSet: `${asset('assets/avatar/avatar-420.webp')} 420w, ${asset('assets/avatar/avatar-main.webp')} 720w, ${asset('assets/avatar/avatar-hero.webp')} 896w`,
+    avatarSrc: asset('assets/avatar/avatar-profile.webp'),
+    transparentPng: asset('assets/avatar/avatar-transparent.png'),
+    transparentWebp: asset('assets/avatar/avatar-transparent.webp'),
     alt: 'AI developer portrait of PC Nidhal Mohammed',
   },
   interests: ['Web Development', 'React (Currently Learning)', 'Clean Code', 'Real-World Applications'],
