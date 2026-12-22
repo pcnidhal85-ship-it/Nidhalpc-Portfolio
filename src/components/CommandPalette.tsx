@@ -277,7 +277,7 @@ export default function CommandPalette({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[150] flex items-start justify-center px-3 pt-[max(4rem,10vh)] sm:px-4"
+      className="fixed inset-0 z-[150] flex items-start justify-center px-2.5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-4 sm:pt-[max(4rem,10vh)]"
       role="dialog"
       aria-modal="true"
       aria-label="Quick command palette"

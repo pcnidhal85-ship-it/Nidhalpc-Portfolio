@@ -117,8 +117,8 @@ function SkillCard({
       >
         {skill.mono}
       </motion.span>
-      <span className="relative mt-4 flex items-center gap-2 text-[15px] font-semibold text-bone">
-        {skill.name}
+      <span className="relative mt-4 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-bone sm:gap-2 sm:text-[15px]">
+        <span>{skill.name}</span>
         {skill.note && (
           <span className="rounded px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-ink" style={{ background: hue }}>
             {skill.note}

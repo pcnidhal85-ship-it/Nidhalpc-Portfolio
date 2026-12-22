@@ -114,6 +114,17 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.9, ease: EASE }}
         >
+          {/* Compact mobile HUD telemetry bar (clear of face & navbar) */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-4 top-6 flex items-center justify-between md:hidden">
+            <span className="font-mono text-[9px] tracking-[0.22em] text-mist/75">
+              SYS // {profile.displayName.toUpperCase()}
+            </span>
+            <span className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] text-crimson-2/85">
+              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-crimson-2" />
+              PYTHON DEV
+            </span>
+          </div>
+
           {/* Minimal holographic HUD corner brackets around portrait stage (clear of face) */}
           <div aria-hidden className="pointer-events-none absolute inset-x-[6%] inset-y-[6%] hidden md:block">
             <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-crimson-2/45" />
@@ -175,7 +186,7 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
 
       {/* copy */}
       <motion.div
-        className="gutter relative z-[4] flex min-h-[100svh] flex-col justify-end pb-16 pt-[54svh] sm:pb-20 lg:max-w-[52vw] lg:justify-center lg:pb-0 lg:pt-24"
+        className="gutter relative z-[4] flex min-h-[100svh] flex-col justify-end pb-14 pt-[46svh] sm:pb-20 sm:pt-[52svh] lg:max-w-[52vw] lg:justify-center lg:pb-0 lg:pt-24"
         style={reduced ? undefined : { y: textY, opacity: fade }}
         variants={container}
         initial="hidden"
@@ -184,10 +195,10 @@ export default function Hero({ onPlay, onResume, profileId }: { onPlay: () => vo
         <motion.div variants={item} className="mb-3 text-lg">
           <SeriesMark />
         </motion.div>
-        <motion.h1 variants={item} className="font-display leading-[0.82] tracking-[0.02em] text-bone" style={{ fontSize: 'clamp(4rem, 12vw, 11rem)' }}>
+        <motion.h1 variants={item} className="font-display leading-[0.82] tracking-[0.02em] text-bone" style={{ fontSize: 'clamp(3.2rem, 12vw, 11rem)' }}>
           <span className="shimmer-text">{profile.firstName}</span>
         </motion.h1>
-        <motion.p variants={item} className="mt-1 font-sans text-sm font-bold tracking-[0.62em] text-crimson-2 sm:text-base">
+        <motion.p variants={item} className="mt-1 font-sans text-xs font-bold tracking-[0.42em] text-crimson-2 sm:text-base sm:tracking-[0.62em]">
           {profile.seriesTag}
         </motion.p>
 

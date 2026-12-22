@@ -50,7 +50,7 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
           exit={{ opacity: 0, y: 30, transition: { duration: 0.3 } }}
         >
           {/* billboard */}
-          <div className="relative h-[52vh] min-h-[340px] overflow-hidden sm:rounded-t-2xl">
+          <div className="relative h-[44vh] min-h-[280px] overflow-hidden sm:h-[52vh] sm:min-h-[340px] sm:rounded-t-2xl">
             <motion.div layoutId={`art-${project.id}`} className="absolute inset-0" transition={{ duration: 0.7, ease: EASE }}>
               <ProjectArt project={project} />
             </motion.div>
@@ -65,14 +65,14 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
             >
               ✕
             </button>
-            <div className="absolute inset-x-0 bottom-0 px-5 pb-6 sm:px-10">
+            <div className="absolute inset-x-0 bottom-0 px-4 pb-6 sm:px-10">
               <motion.p className="mb-2 flex items-center gap-2 text-[11px] font-bold tracking-[0.34em] text-bone/80" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
                 <span className="font-display text-xl tracking-normal text-crimson-2">{profile.brandInitial}</span> ORIGINAL
               </motion.p>
               <motion.h2
                 id={`title-${project.id}-modal`}
                 layoutId={`title-${project.id}`}
-                className="font-display text-[clamp(2.8rem,8vw,6rem)] leading-[0.86] tracking-wide text-bone"
+                className="font-display text-[clamp(2.3rem,8vw,6rem)] leading-[0.86] tracking-wide text-bone"
                 transition={{ duration: 0.7, ease: EASE }}
               >
                 {project.title}
@@ -80,7 +80,7 @@ export default function ProjectModal({ project, onClose, onSwitch }: { project: 
             </div>
           </div>
 
-          <motion.div className="px-5 pb-12 sm:px-10" initial="hidden" animate="show" transition={{ staggerChildren: 0.08, delayChildren: 0.25 }}>
+          <motion.div className="px-4 pb-12 sm:px-10" initial="hidden" animate="show" transition={{ staggerChildren: 0.08, delayChildren: 0.25 }}>
             <motion.div variants={block} className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-mist">
               <span className="font-semibold text-[#46e3a8]">{project.year}</span>
               <span className="h-1 w-1 rounded-full bg-smoke" />

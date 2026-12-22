@@ -175,7 +175,7 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
         if (octx) {
           octx.drawImage(loadedImg, 0, 0, ow, oh);
           const data = octx.getImageData(0, 0, ow, oh).data;
-          const STEP = W < 640 ? 6 : 7;
+          const STEP = W < 640 ? 8 : 7;
 
           for (let py = 0; py < oh; py += STEP) {
             const yFade = py / oh > 0.78 ? Math.max(0, 1 - (py / oh - 0.78) / 0.22) : 1;
@@ -276,7 +276,7 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
     };
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = canvas.clientWidth;
       H = canvas.clientHeight;
       canvas.width = W * dpr;
@@ -471,9 +471,9 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
                   {firstLetters.map((ch, idx) => (
                     <motion.span
                       key={`${ch}-${idx}`}
-                      className="inline-block font-display leading-[0.86] tracking-[0.04em] drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]"
+                      className="inline-block whitespace-nowrap font-display leading-[0.86] tracking-[0.04em] drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]"
                       style={{
-                        fontSize: 'clamp(3.6rem, 15vw, 10.5rem)',
+                        fontSize: 'clamp(2.8rem, 13.5vw, 10.5rem)',
                         ...metallicTextStyle,
                       }}
                       initial={{ opacity: 0, y: 40, filter: 'blur(10px)' }}
@@ -532,7 +532,7 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
           <motion.h1
             className="font-display leading-[0.82] tracking-[0.03em] drop-shadow-[0_14px_48px_rgba(0,0,0,0.95)]"
             style={{
-              fontSize: 'clamp(3.2rem, 15.5vw, 11.5rem)',
+              fontSize: 'clamp(2.9rem, 14.5vw, 11.5rem)',
               ...metallicTextStyle,
             }}
             initial={reduced ? false : { opacity: 0, y: 36, scale: 1.08, filter: 'blur(14px)' }}
@@ -576,7 +576,7 @@ export default function OpeningSequence({ onDone }: { onDone: () => void }) {
         </motion.div>
       </div>
 
-      <div className="absolute right-4 top-5 z-40 flex items-center gap-2">
+      <div className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-40 flex items-center gap-2">
         <button
           type="button"
           onClick={() => {

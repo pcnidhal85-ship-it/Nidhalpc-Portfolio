@@ -12,7 +12,7 @@ export default function Scene({ id, children, className = '' }: { id: string; ch
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotionPref();
   useTrackProgress(id, ref);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.55'] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.68'] });
   const opacity = useTransform(scrollYProgress, [0, 1], [0.15, 1]);
   const scale = useTransform(scrollYProgress, [0, 1], [0.97, 1]);
 
@@ -21,7 +21,7 @@ export default function Scene({ id, children, className = '' }: { id: string; ch
       id={id}
       ref={ref}
       style={reduced || id === 'originals' ? undefined : { opacity, scale }}
-      className={`relative scroll-mt-16 py-16 sm:py-24 ${className}`}
+      className={`relative scroll-mt-16 overflow-x-clip py-16 sm:py-24 ${className}`}
     >
       {/* Subtle futuristic HUD divider line + crimson light sweep on section enter */}
       {!reduced && id !== 'originals' && (

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { sectionMeta, viewerProfiles, type ProfileId, type SectionId } from '../data/portfolio';
-import { useSmoothScroll } from '../hooks/smoothScroll';
+import { useScrollLock, useSmoothScroll } from '../hooks/smoothScroll';
 import { SeriesMark } from './Poster';
 import { ProfileAvatar } from './ProfileSelector';
 import { EASE } from './fx';
@@ -25,6 +25,17 @@ export default function Navbar({
   const [active, setActive] = useState<string>('top');
   const { scrollTo } = useSmoothScroll();
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useScrollLock(mobileNav);
+
+  useEffect(() => {
+    if (!mobileNav) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileNav(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileNav]);
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
@@ -73,12 +84,12 @@ export default function Navbar({
       transition={{ duration: 0.45, ease: EASE }}
     >
       <div
-        className={`gutter flex h-16 items-center justify-between gap-6 transition-[background,backdrop-filter] duration-500 md:h-[72px] ${
-          solid || mobileNav ? 'bg-ink/80 backdrop-blur-xl' : 'bg-gradient-to-b from-black/80 to-transparent'
+        className={`gutter flex h-16 items-center justify-between gap-2 pt-[env(safe-area-inset-top)] transition-[background,backdrop-filter] duration-500 sm:gap-6 md:h-[72px] ${
+          solid || mobileNav ? 'bg-ink/85 backdrop-blur-xl' : 'bg-gradient-to-b from-black/80 to-transparent'
         }`}
       >
-        <div className="flex items-center gap-8 lg:gap-10">
-          <button type="button" onClick={() => go('top')} className="text-[22px]" aria-label="Back to top">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-8 lg:gap-10">
+          <button type="button" onClick={() => go('top')} className="shrink-0 text-[19px] sm:text-[22px]" aria-label="Back to top">
             <SeriesMark />
           </button>
           <nav className="hidden items-center gap-6 lg:flex" aria-label="Sections">
@@ -89,12 +100,12 @@ export default function Navbar({
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Open quick search (Ctrl+K)"
-            className="flex h-9 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 text-xs font-medium text-mist transition hover:border-crimson-2/60 hover:text-bone"
+            className="flex h-9 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-2.5 text-xs font-medium text-mist transition hover:border-crimson-2/60 hover:text-bone sm:px-3"
           >
             <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <circle cx="9" cy="9" r="5.5" />
@@ -172,28 +183,40 @@ export default function Navbar({
 
       <AnimatePresence>
         {mobileNav && (
-          <motion.nav
-            aria-label="Sections"
-            className="gutter border-b border-white/5 bg-ink/95 pb-6 pt-2 backdrop-blur-xl lg:hidden"
-            initial={{ clipPath: 'inset(0 0 100% 0)' }}
-            animate={{ clipPath: 'inset(0 0 0% 0)' }}
-            exit={{ clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            {[{ id: 'top', label: 'Home' }, ...order.map((id) => ({ id, label: sectionMeta[id].nav })), { id: 'contact', label: "Let's Build" }].map((l, i) => (
-              <motion.button
-                key={l.id}
-                type="button"
-                onClick={() => go(l.id)}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.05 * i }}
-                className={`block w-full py-3 text-left font-display text-3xl tracking-wide ${active === l.id ? 'text-crimson-2' : 'text-bone'}`}
-              >
-                {l.label}
-              </motion.button>
-            ))}
-          </motion.nav>
+          <>
+            <motion.div
+              aria-hidden
+              onClick={() => setMobileNav(false)}
+              className="fixed inset-0 top-16 z-[-1] bg-black/65 backdrop-blur-sm lg:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            />
+            <motion.nav
+              data-lenis-prevent
+              aria-label="Sections"
+              className="gutter max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-white/10 bg-ink/95 pb-6 pt-2 backdrop-blur-xl lg:hidden"
+              initial={{ clipPath: 'inset(0 0 100% 0)' }}
+              animate={{ clipPath: 'inset(0 0 0% 0)' }}
+              exit={{ clipPath: 'inset(0 0 100% 0)' }}
+              transition={{ duration: 0.45, ease: EASE }}
+            >
+              {[{ id: 'top', label: 'Home' }, ...order.map((id) => ({ id, label: sectionMeta[id].nav })), { id: 'contact', label: "Let's Build" }].map((l, i) => (
+                <motion.button
+                  key={l.id}
+                  type="button"
+                  onClick={() => go(l.id)}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.04 * i }}
+                  className={`block w-full py-2.5 text-left font-display text-[clamp(1.6rem,6.5vw,2.2rem)] tracking-wide ${active === l.id ? 'text-crimson-2' : 'text-bone'}`}
+                >
+                  {l.label}
+                </motion.button>
+              ))}
+            </motion.nav>
+          </>
         )}
       </AnimatePresence>
     </motion.header>

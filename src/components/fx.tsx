@@ -30,7 +30,7 @@ export function Magnetic({ children, strength = 0.35, className = '' }: { childr
   );
 }
 
-/** Subtle 3D tilt that follows the pointer by a few degrees. Flat on touch devices. */
+/** Subtle 3D tilt that follows the pointer on desktop and responds gently to taps on touch devices. */
 export function Tilt({
   children,
   max = 6,
@@ -40,14 +40,31 @@ export function Tilt({
 }: { children: ReactNode; max?: number; className?: string; glare?: boolean } & Omit<HTMLMotionProps<'div'>, 'children'>) {
   const fine = useFinePointer();
   const reduced = useReducedMotionPref();
-  const active = fine && !reduced;
+  const fineActive = fine && !reduced;
+  const touchActive = !fine && !reduced;
+  const active = fineActive || touchActive;
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
+  const resetTimer = useRef<number | null>(null);
   const rx = useSpring(useTransform(py, [0, 1], [max, -max]), { stiffness: 180, damping: 20 });
   const ry = useSpring(useTransform(px, [0, 1], [-max, max]), { stiffness: 180, damping: 20 });
   const gx = useTransform(px, (v) => `${v * 100}%`);
   const gy = useTransform(py, (v) => `${v * 100}%`);
   const glareBg = useTransform([gx, gy], ([a, b]) => `radial-gradient(circle at ${a} ${b}, rgba(255,255,255,0.16), transparent 55%)`);
+
+  useEffect(
+    () => () => {
+      if (resetTimer.current) window.clearTimeout(resetTimer.current);
+    },
+    [],
+  );
+
+  const nudgeFromEvent = (e: RPointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    px.set((e.clientX - r.left) / r.width);
+    py.set((e.clientY - r.top) / r.height);
+  };
 
   return (
     <motion.div
@@ -55,10 +72,17 @@ export function Tilt({
       className={`relative [transform-style:preserve-3d] ${className}`}
       style={active ? { rotateX: rx, rotateY: ry, transformPerspective: 1000, ...(rest.style as object) } : rest.style}
       onPointerMove={(e) => {
-        if (!active) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        px.set((e.clientX - r.left) / r.width);
-        py.set((e.clientY - r.top) / r.height);
+        if (!fineActive) return;
+        nudgeFromEvent(e);
+      }}
+      onPointerDown={(e) => {
+        if (!touchActive) return;
+        nudgeFromEvent(e);
+        if (resetTimer.current) window.clearTimeout(resetTimer.current);
+        resetTimer.current = window.setTimeout(() => {
+          px.set(0.5);
+          py.set(0.5);
+        }, 550);
       }}
       onPointerLeave={() => {
         px.set(0.5);
@@ -131,13 +155,15 @@ export function SectionHeading({ kicker, title, aside }: { kicker: string; title
 export function Particles({ count = 46, color = '255,90,110', className = '' }: { count?: number; color?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotionPref();
+  const fine = useFinePointer();
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || reduced) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const activeCount = fine ? count : Math.max(14, Math.round(count * 0.55));
     let w = 0;
     let h = 0;
     const resize = () => {
@@ -151,7 +177,7 @@ export function Particles({ count = 46, color = '255,90,110', className = '' }: 
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    const dots = Array.from({ length: count }, () => ({
+    const dots = Array.from({ length: activeCount }, () => ({
       x: Math.random(),
       y: Math.random(),
       r: Math.random() * 1.6 + 0.3,
@@ -202,7 +228,7 @@ export function Particles({ count = 46, color = '255,90,110', className = '' }: 
       ro.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [count, color, reduced]);
+  }, [count, color, reduced, fine]);
 
   return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} />;
 }

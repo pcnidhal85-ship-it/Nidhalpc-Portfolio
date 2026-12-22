@@ -106,19 +106,19 @@ export class IntroSfxEngine {
 
   async unlock(): Promise<boolean> {
     const ctx = this.ensureContext();
-    if (!ctx) return false;
+    if (!ctx || ctx.state === 'closed' || this.disposed) return false;
     if (ctx.state === 'suspended') {
       try {
         // Chrome/Edge/Safari suspend AudioContext without a gesture and never resolve resume() — bound it cleanly.
         await Promise.race([
-          ctx.resume(),
+          ctx.resume().catch(() => {}),
           new Promise<void>((resolve) => window.setTimeout(resolve, 180)),
         ]);
       } catch {
         return false;
       }
     }
-    return ctx.state === 'running';
+    return !this.disposed && ctx.state === 'running';
   }
 
   setMuted(muted: boolean) {
@@ -261,9 +261,14 @@ export class IntroSfxEngine {
   /** Smooth velvet "out" fade whoosh on leaving intro. */
   playOut() {
     const ctx = this.ensureContext();
-    if (!ctx || !this.dry || this.muted || this.disposed) return;
+    if (!ctx || !this.dry || this.muted || this.disposed || ctx.state === 'closed') return;
     if (ctx.state === 'suspended') {
-      void ctx.resume().then(() => this.emitOut());
+      void ctx.resume().then(
+        () => {
+          if (!this.disposed) this.emitOut();
+        },
+        () => {},
+      );
       return;
     }
     this.emitOut();
@@ -299,9 +304,9 @@ export class IntroSfxEngine {
     this.ctx = null;
     this.dry = null;
     this.master = null;
-    if (!ctx) return;
+    if (!ctx || ctx.state === 'closed') return;
     window.setTimeout(() => {
-      void ctx.close().catch(() => {});
+      if (ctx.state !== 'closed') void ctx.close().catch(() => {});
     }, 900);
   }
 }

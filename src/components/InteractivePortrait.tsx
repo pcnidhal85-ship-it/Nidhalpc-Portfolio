@@ -53,7 +53,9 @@ export default function InteractivePortrait({
 }) {
   const fine = useFinePointer();
   const reduced = useReducedMotionPref();
-  const interactive = fine && !reduced;
+  const active = !reduced;
+  const fineInteractive = fine && !reduced;
+  const useLiquid = fineInteractive && enableLiquid;
   const doScan = scanOnMount && !reduced;
   const uid = useId().replace(/:/g, '');
   const filterId = `liquid-lens-${uid}`;
@@ -99,7 +101,7 @@ export default function InteractivePortrait({
 
     const seedEmbers = (w: number, h: number) => {
       embers.length = 0;
-      const count = 18;
+      const count = fine ? 18 : 10;
       for (let i = 0; i < count; i++) {
         embers.push({
           x: Math.random() * w,
@@ -116,7 +118,7 @@ export default function InteractivePortrait({
     const syncSize = () => {
       const rect = stage.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = Math.round(stage.clientWidth);
       H = Math.round(stage.clientHeight);
       canvas.width = W * dpr;
@@ -129,11 +131,12 @@ export default function InteractivePortrait({
     ro.observe(stage);
 
     let pointerInside = false;
+    let touchUntil = 0;
     let targetX = W * 0.5;
     let targetY = H * 0.42;
     let sx = targetX;
     let sy = targetY;
-    let hoverAlpha = 0;
+    let hoverAlpha = fine ? 0 : 0.45;
     const lensRadius = Math.round(radius * 0.52);
 
     const tick = (now: number) => {
@@ -144,10 +147,20 @@ export default function InteractivePortrait({
 
       const t = now * 0.001;
 
-      if (interactive) {
+      if (active) {
+        const touchActive = !fine && now < touchUntil;
+        if (!fine && !touchActive && W > 0 && H > 0) {
+          // Subtle autonomous light orbit & breathing tilt on touch devices so overlays stay alive without continuous touch
+          targetX = W * (0.5 + Math.sin(t * 0.7) * 0.22);
+          targetY = H * (0.38 + Math.cos(t * 0.55) * 0.14);
+          rawX.set(Math.sin(t * 0.7) * 0.35);
+          rawY.set(Math.cos(t * 0.55) * 0.25);
+        }
+
+        const targetAlpha = fine ? (pointerInside ? 1 : 0) : touchActive ? 0.95 : 0.52;
         sx += (targetX - sx) * 0.15;
         sy += (targetY - sy) * 0.15;
-        hoverAlpha += ((pointerInside ? 1 : 0) - hoverAlpha) * 0.1;
+        hoverAlpha += (targetAlpha - hoverAlpha) * 0.09;
 
         const vis = hoverAlpha > 0.005 ? 'visible' : 'hidden';
 
@@ -174,7 +187,7 @@ export default function InteractivePortrait({
           rimEchoRef.current.style.opacity = (hoverAlpha * 0.34).toFixed(3);
         }
 
-        if (enableLiquid && liquidLayerRef.current) {
+        if (useLiquid && liquidLayerRef.current) {
           liquidLayerRef.current.style.visibility = vis;
           liquidLayerRef.current.style.opacity = (hoverAlpha * 0.9).toFixed(3);
           if (hoverAlpha > 0.005) {
@@ -184,23 +197,24 @@ export default function InteractivePortrait({
           }
         }
 
-        if (enableLiquid && liquidRimRef.current) {
+        if (liquidRimRef.current) {
           liquidRimRef.current.style.visibility = vis;
-          liquidRimRef.current.style.opacity = (hoverAlpha * 0.55).toFixed(3);
+          liquidRimRef.current.style.opacity = (hoverAlpha * (useLiquid ? 0.55 : 0.35)).toFixed(3);
           if (hoverAlpha > 0.005) {
             liquidRimRef.current.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
           }
         }
       }
 
-      // Draw subtle slow crimson atmospheric particles reacting gently to pointer
+      // Draw subtle slow crimson atmospheric particles reacting gently to pointer / touch
       if (W > 0 && H > 0) {
         ctx.clearRect(0, 0, W, H);
+        const reacting = pointerInside || (!fine && now < touchUntil);
         for (let i = 0; i < embers.length; i++) {
           const e = embers[i];
           let reactVx = 0;
           let reactVy = 0;
-          if (pointerInside) {
+          if (reacting) {
             const dx = e.x - sx;
             const dy = e.y - sy;
             const d = Math.sqrt(dx * dx + dy * dy);
@@ -240,7 +254,7 @@ export default function InteractivePortrait({
     };
 
     const onMove = (e: PointerEvent) => {
-      if (!interactive) return;
+      if (!fineInteractive) return;
       const rect = stage.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const inside =
@@ -270,6 +284,19 @@ export default function InteractivePortrait({
       }
     };
 
+    const onTouchReact = (e: PointerEvent) => {
+      if (fine || reduced) return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+      rawX.set(nx);
+      rawY.set(ny);
+      targetX = ((e.clientX - rect.left) / rect.width) * W;
+      targetY = ((e.clientY - rect.top) / rect.height) * H;
+      touchUntil = performance.now() + 1800;
+    };
+
     const onLeave = () => {
       if (pointerInside) {
         pointerInside = false;
@@ -289,9 +316,12 @@ export default function InteractivePortrait({
     });
     io.observe(stage);
 
-    if (interactive) {
+    if (fineInteractive) {
       window.addEventListener('pointermove', onMove, { passive: true });
       document.addEventListener('pointerleave', onLeave);
+    } else if (active) {
+      stage.addEventListener('pointerdown', onTouchReact, { passive: true });
+      stage.addEventListener('pointermove', onTouchReact, { passive: true });
     }
     startLoop();
 
@@ -300,12 +330,15 @@ export default function InteractivePortrait({
       if (raf) cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
-      if (interactive) {
+      if (fineInteractive) {
         window.removeEventListener('pointermove', onMove);
         document.removeEventListener('pointerleave', onLeave);
+      } else if (active) {
+        stage.removeEventListener('pointerdown', onTouchReact);
+        stage.removeEventListener('pointermove', onTouchReact);
       }
     };
-  }, [interactive, reduced, radius, enableLiquid, rawX, rawY]);
+  }, [active, fine, fineInteractive, reduced, radius, useLiquid, rawX, rawY]);
 
   const bottomMaskClass = fadeBottom ? '[mask-image:linear-gradient(to_bottom,black_62%,transparent_97%)]' : '';
   const charMaskStyle = {
@@ -322,11 +355,11 @@ export default function InteractivePortrait({
   return (
     <motion.div
       ref={stageRef}
-      className={`absolute bottom-0 left-1/2 w-fit -translate-x-1/2 [transform-style:preserve-3d] ${className}`}
-      style={interactive ? { rotateY: rotY, rotateX: rotX, transformPerspective: 1100 } : undefined}
+      className={`touch-pan-y absolute bottom-0 left-1/2 w-fit -translate-x-1/2 [transform-style:preserve-3d] ${className}`}
+      style={active ? { rotateY: rotY, rotateX: rotX, transformPerspective: 1100 } : undefined}
     >
       {/* Static SVG displacement filter for localized liquid-glass refraction */}
-      {interactive && enableLiquid && (
+      {useLiquid && (
         <svg className="pointer-events-none absolute h-0 w-0" aria-hidden>
           <defs>
             <filter id={filterId} x="-8%" y="-8%" width="116%" height="116%">
@@ -393,8 +426,8 @@ export default function InteractivePortrait({
               width: '104%',
               aspectRatio: '1 / 1',
               transform: 'translateZ(-28px)',
-              x: interactive ? ringShiftX : undefined,
-              y: interactive ? ringShiftY : undefined,
+              x: active ? ringShiftX : undefined,
+              y: active ? ringShiftY : undefined,
               rotate: scrollRingRotate,
             }}
             initial={doScan ? { opacity: 0, scale: 0.72 } : { opacity: 0.85, scale: 1 }}
@@ -456,8 +489,8 @@ export default function InteractivePortrait({
           </motion.div>
         )}
 
-        {/* 3) Subtle 3D crimson depth rim echo on pointer move */}
-        {interactive && (
+        {/* 3) Subtle 3D crimson depth rim echo on pointer/touch move */}
+        {active && (
           <motion.div
             ref={rimEchoRef}
             aria-hidden
@@ -497,7 +530,7 @@ export default function InteractivePortrait({
         {/* 5) Main Crisp Portrait + Initial Subtle Glitch Micro-Reveal */}
         <motion.div
           className={`relative h-full w-fit [transform-style:preserve-3d] ${bottomMaskClass}`}
-          style={interactive ? { transform: 'translateZ(18px)' } : undefined}
+          style={active ? { transform: 'translateZ(18px)' } : undefined}
           initial={doScan ? { opacity: 0, scale: 0.95 } : false}
           animate={
             doScan
@@ -521,7 +554,7 @@ export default function InteractivePortrait({
           />
 
           {/* Localized liquid-glass refraction lens (follows cursor, strictly masked) */}
-          {interactive && enableLiquid && (
+          {useLiquid && (
             <div ref={liquidLayerRef} aria-hidden className="pointer-events-none absolute inset-0 opacity-0">
               <img
                 src={src}
@@ -534,8 +567,8 @@ export default function InteractivePortrait({
             </div>
           )}
 
-          {/* Character-masked soft studio reflection responding to pointer */}
-          {interactive && (
+          {/* Character-masked soft studio reflection responding to pointer/touch */}
+          {active && (
             <div aria-hidden className="pointer-events-none absolute inset-0" style={charMaskStyle}>
               <div ref={reflectionRef} className="absolute inset-0 opacity-0 mix-blend-screen" />
             </div>
@@ -587,26 +620,24 @@ export default function InteractivePortrait({
         </motion.div>
 
         {/* 7) Localized crimson radial spotlight + liquid-lens glass rim */}
-        {interactive && (
+        {active && (
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 overflow-hidden"
             style={{ transform: 'translateZ(26px)' }}
           >
             <div ref={spotRef} className="pointer-events-none absolute inset-0 opacity-0 mix-blend-screen" />
-            {enableLiquid && (
-              <div
-                ref={liquidRimRef}
-                className="pointer-events-none absolute left-0 top-0 rounded-full opacity-0"
-                style={{
-                  width: lensRadius * 1.45,
-                  height: lensRadius * 1.45,
-                  background:
-                    'radial-gradient(circle, rgba(255,255,255,0.06) 0%, rgba(255,61,90,0.08) 65%, transparent 75%)',
-                  boxShadow: 'inset 0 0 18px rgba(255,244,236,0.12)',
-                }}
-              />
-            )}
+            <div
+              ref={liquidRimRef}
+              className="pointer-events-none absolute left-0 top-0 rounded-full opacity-0"
+              style={{
+                width: lensRadius * 1.45,
+                height: lensRadius * 1.45,
+                background:
+                  'radial-gradient(circle, rgba(255,255,255,0.06) 0%, rgba(255,61,90,0.08) 65%, transparent 75%)',
+                boxShadow: 'inset 0 0 18px rgba(255,244,236,0.12)',
+              }}
+            />
           </div>
         )}
       </motion.div>
